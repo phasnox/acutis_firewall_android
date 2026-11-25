@@ -2,8 +2,6 @@ package com.acutis.firewall.ui.screens.home
 
 import android.app.Application
 import android.content.Intent
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import android.net.VpnService
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -16,6 +14,7 @@ import com.acutis.firewall.data.preferences.SettingsDataStore
 import com.acutis.firewall.data.repository.BlocklistRepository
 import com.acutis.firewall.data.repository.TimeRuleRepository
 import com.acutis.firewall.service.FirewallVpnService
+import com.acutis.firewall.service.VpnConflictDetector
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -45,6 +44,18 @@ enum class PendingAction {
     TOGGLE_FIREWALL
 }
 
+/**
+ * Persisted fields Home renders. Session-only state (PIN dialog, update result)
+ * is deliberately absent so a persisted emission cannot close an open dialog.
+ */
+private data class PersistedHomeFlags(
+    val firewallEnabled: Boolean,
+    val pinEnabled: Boolean,
+    val blockedSitesCount: Int,
+    val lockdownDetected: Boolean,
+    val protectionRemoved: Boolean
+)
+
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val application: Application,
@@ -68,25 +79,23 @@ class HomeViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            combine(
-                settingsDataStore.firewallEnabled,
-                settingsDataStore.pinEnabled,
-                blocklistRepository.getEnabledCount(),
-                settingsDataStore.lockdownModeDetected,
-                settingsDataStore.uninstallProtectionRemoved
-            ) { firewallEnabled, pinEnabled, blockedCount, lockdownDetected, protectionRemoved ->
-                // Clear toggling state when firewall state changes
-                _uiState.value.copy(
-                    isFirewallEnabled = firewallEnabled,
-                    isPinEnabled = pinEnabled,
-                    blockedSitesCount = blockedCount,
-                    showLockdownWarning = lockdownDetected,
+            persistedHomeFlags().collect { (flags, vpnConflictDetected) ->
+                // Copy the latest state rather than a snapshot taken when the
+                // persisted flows last emitted: session-only dialogs must survive
+                // an unrelated persisted change.
+                _uiState.value = _uiState.value.copy(
+                    isFirewallEnabled = flags.firewallEnabled,
+                    isPinEnabled = flags.pinEnabled,
+                    blockedSitesCount = flags.blockedSitesCount,
+                    showLockdownWarning = flags.lockdownDetected,
                     showUninstallProtectionRemovedAlert =
-                        protectionRemoved && !tamperAlertDismissedThisSession,
+                        flags.protectionRemoved && !tamperAlertDismissedThisSession,
+                    // Persisted by the service when another VPN displaced us, so the
+                    // alert still appears after the process is recreated.
+                    showVpnConflictAlert = vpnConflictDetected,
+                    // Clear toggling state when persisted state changes
                     isTogglingFirewall = false
                 )
-            }.collect { state ->
-                _uiState.value = state
             }
         }
 
@@ -112,6 +121,29 @@ class HomeViewModel @Inject constructor(
             }
         }
     }
+
+    /**
+     * The persisted fields Home renders, paired with the conflict flag. combine()
+     * has no typed overload for six flows, so the conflict flow is folded in last.
+     */
+    private fun persistedHomeFlags(): Flow<Pair<PersistedHomeFlags, Boolean>> =
+        combine(
+            settingsDataStore.firewallEnabled,
+            settingsDataStore.pinEnabled,
+            blocklistRepository.getEnabledCount(),
+            settingsDataStore.lockdownModeDetected,
+            settingsDataStore.uninstallProtectionRemoved
+        ) { firewallEnabled, pinEnabled, blockedCount, lockdownDetected, protectionRemoved ->
+            PersistedHomeFlags(
+                firewallEnabled = firewallEnabled,
+                pinEnabled = pinEnabled,
+                blockedSitesCount = blockedCount,
+                lockdownDetected = lockdownDetected,
+                protectionRemoved = protectionRemoved
+            )
+        }.combine(settingsDataStore.vpnConflictDetected) { flags, vpnConflictDetected ->
+            flags to vpnConflictDetected
+        }
 
     /**
      * Clearing app storage wipes the PIN and every setting, but the device admin
@@ -218,19 +250,27 @@ class HomeViewModel @Inject constructor(
         return VpnService.prepare(application.applicationContext)
     }
 
-    fun isOtherVpnActive(): Boolean {
-        val connectivityManager = application.getSystemService(ConnectivityManager::class.java)
-        val activeNetwork = connectivityManager.activeNetwork ?: return false
-        val capabilities = connectivityManager.getNetworkCapabilities(activeNetwork) ?: return false
-        return capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
-    }
+    /**
+     * One detector for the whole app: the service and this preflight must agree on
+     * what counts as another VPN, so the check is not duplicated here.
+     */
+    fun isOtherVpnActive(): Boolean = VpnConflictDetector.isVpnActive(application)
 
+    /**
+     * Persisted rather than session-only: the next launch must still explain that
+     * protection stopped. The service records and clears the same flag.
+     */
     fun showVpnConflictAlert() {
-        _uiState.value = _uiState.value.copy(showVpnConflictAlert = true)
+        viewModelScope.launch {
+            settingsDataStore.setVpnConflictDetected(true)
+        }
     }
 
+    /** Clears the persisted flag; the alert hides as the flow emits false. */
     fun dismissVpnConflictAlert() {
-        _uiState.value = _uiState.value.copy(showVpnConflictAlert = false)
+        viewModelScope.launch {
+            settingsDataStore.setVpnConflictDetected(false)
+        }
     }
 
     fun dismissLockdownWarning() {

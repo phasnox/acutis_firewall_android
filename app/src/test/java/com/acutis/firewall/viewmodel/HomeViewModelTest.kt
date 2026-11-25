@@ -10,6 +10,7 @@ import com.acutis.firewall.admin.UninstallProtectionManager
 import com.acutis.firewall.data.preferences.SettingsDataStore
 import com.acutis.firewall.data.repository.BlocklistRepository
 import com.acutis.firewall.data.repository.TimeRuleRepository
+import com.acutis.firewall.service.VpnConflictDetector
 import com.acutis.firewall.ui.screens.home.HomeViewModel
 import com.acutis.firewall.ui.screens.home.PendingAction
 import io.mockk.*
@@ -36,6 +37,12 @@ class HomeViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
 
+    /**
+     * Stands in for the persisted flag: mutable so a write is observable back
+     * through the flow, exactly like DataStore in production.
+     */
+    private val vpnConflictDetected = MutableStateFlow(false)
+
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
@@ -51,6 +58,7 @@ class HomeViewModelTest {
         every { settingsDataStore.firewallEnabled } returns flowOf(false)
         every { settingsDataStore.pinEnabled } returns flowOf(false)
         every { settingsDataStore.lockdownModeDetected } returns flowOf(false)
+        every { settingsDataStore.vpnConflictDetected } returns vpnConflictDetected
         every { settingsDataStore.uninstallProtectionRemoved } returns flowOf(false)
         every { settingsDataStore.adultBlockEnabled } returns flowOf(true)
         every { settingsDataStore.malwareBlockEnabled } returns flowOf(true)
@@ -59,6 +67,9 @@ class HomeViewModelTest {
         every { blocklistRepository.getEnabledCount() } returns flowOf(100)
         every { settingsDataStore.hasPin() } returns false
         coEvery { settingsDataStore.setLockdownModeDetected(any()) } just Runs
+        coEvery { settingsDataStore.setVpnConflictDetected(any()) } answers {
+            vpnConflictDetected.value = firstArg<Boolean>()
+        }
         coEvery { settingsDataStore.areDefaultTimeRulesCreated() } returns true
         coEvery { settingsDataStore.setDefaultTimeRulesCreated(any()) } just Runs
         coEvery { settingsDataStore.isInitialDownloadPromptShown() } returns true
@@ -408,7 +419,7 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun `showVpnConflictAlert sets showVpnConflictAlert to true`() = runTest {
+    fun `showVpnConflictAlert persists the conflict and surfaces the alert`() = runTest {
         // Given
         viewModel = createViewModel()
         advanceUntilIdle()
@@ -417,7 +428,9 @@ class HomeViewModelTest {
         viewModel.showVpnConflictAlert()
         advanceUntilIdle()
 
-        // Then
+        // Then - the flag is persisted, not just flipped in transient UI state
+        coVerify { settingsDataStore.setVpnConflictDetected(true) }
+        assertThat(vpnConflictDetected.value).isTrue()
         viewModel.uiState.test {
             val state = awaitItem()
             assertThat(state.showVpnConflictAlert).isTrue()
@@ -426,16 +439,27 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun `dismissVpnConflictAlert sets showVpnConflictAlert to false`() = runTest {
-        // Given
+    fun `a conflict persisted by the service is visible on ViewModel creation`() = runTest {
+        // Given - the service recorded a conflict before this process started
+        vpnConflictDetected.value = true
+
+        // When
         viewModel = createViewModel()
         advanceUntilIdle()
 
-        viewModel.showVpnConflictAlert()
-        advanceUntilIdle()
+        // Then - the alert must not depend on transient in-memory state
+        viewModel.uiState.test {
+            val state = awaitItem()
+            assertThat(state.showVpnConflictAlert).isTrue()
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
 
-        // When
-        viewModel.dismissVpnConflictAlert()
+    @Test
+    fun `a cleared conflict persisted false does not show the alert`() = runTest {
+        // Given - the service re-established and recorded false
+        vpnConflictDetected.value = false
+        viewModel = createViewModel()
         advanceUntilIdle()
 
         // Then
@@ -443,6 +467,63 @@ class HomeViewModelTest {
             val state = awaitItem()
             assertThat(state.showVpnConflictAlert).isFalse()
             cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `dismissVpnConflictAlert persists false and hides the alert`() = runTest {
+        // Given - a persisted conflict is showing
+        vpnConflictDetected.value = true
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.showVpnConflictAlert).isTrue()
+
+        // When
+        viewModel.dismissVpnConflictAlert()
+        advanceUntilIdle()
+
+        // Then
+        coVerify { settingsDataStore.setVpnConflictDetected(false) }
+        assertThat(vpnConflictDetected.value).isFalse()
+        viewModel.uiState.test {
+            val state = awaitItem()
+            assertThat(state.showVpnConflictAlert).isFalse()
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `a dismissed conflict stays hidden after ViewModel recreation`() = runTest {
+        // Given - the service recorded a conflict and the user dismissed it
+        vpnConflictDetected.value = true
+        viewModel = createViewModel()
+        advanceUntilIdle()
+        viewModel.dismissVpnConflictAlert()
+        advanceUntilIdle()
+
+        // When - the process is recreated
+        val recreated = createViewModel()
+        advanceUntilIdle()
+
+        // Then - the dismissal was persisted, not just session-only
+        assertThat(recreated.uiState.value.showVpnConflictAlert).isFalse()
+    }
+
+    @Test
+    fun `isOtherVpnActive delegates to the shared conflict detector`() = runTest {
+        mockkObject(VpnConflictDetector)
+        try {
+            every { VpnConflictDetector.isVpnActive(any()) } returns true
+            viewModel = createViewModel()
+            advanceUntilIdle()
+
+            assertThat(viewModel.isOtherVpnActive()).isTrue()
+            verify { VpnConflictDetector.isVpnActive(application) }
+
+            every { VpnConflictDetector.isVpnActive(any()) } returns false
+            assertThat(viewModel.isOtherVpnActive()).isFalse()
+        } finally {
+            unmockkObject(VpnConflictDetector)
         }
     }
 

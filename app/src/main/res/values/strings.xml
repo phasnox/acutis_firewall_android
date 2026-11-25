@@ -5,6 +5,10 @@
     <string name="vpn_notification_text">Protecting your device from harmful content</string>
     <string name="vpn_channel_name">Firewall Status</string>
     <string name="vpn_channel_description">Shows when the firewall is active</string>
+
+    <!-- VPN conflict -->
+    <string name="vpn_conflict_title">Another VPN is active</string>
+    <string name="vpn_conflict_message">Another VPN app is using the VPN connection, so Acutis Firewall cannot filter. Turn off the other VPN, then turn on Acutis Firewall again.</string>
     <string name="enable_firewall">Enable Firewall</string>
     <string name="disable_firewall">Disable Firewall</string>
     <string name="firewall_enabled">Firewall is enabled</string>

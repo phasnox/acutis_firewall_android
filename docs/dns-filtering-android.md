@@ -67,7 +67,9 @@ uses — so the router or carrier sees no more than before the app was installed
   see them. Turn both off on a child's phone. On a network resolver this is not an issue
   — the resolver is the one being asked.
 - **One VPN at a time.** A local DNS filter is a VPN service. Any other VPN app replaces
-  it, and Android shows only one active VPN.
+  it, and Android shows only one active VPN. Acutis warns that another VPN is active and
+  does not automatically restart over it. Turn off the other VPN before enabling Acutis
+  again.
 - **Blocking is by name.** A newly registered site, or adult content hosted on a shared
   domain that also serves legitimate pages, may not be blocked until a list catches up.
 - **The app sees a network error, not a block page.** Blocked domains answer NXDOMAIN,

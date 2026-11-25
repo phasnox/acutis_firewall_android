@@ -108,8 +108,8 @@ fun HomeScreen(
     if (uiState.showVpnConflictAlert) {
         AlertDialog(
             onDismissRequest = viewModel::dismissVpnConflictAlert,
-            title = { Text("VPN Conflict") },
-            text = { Text("Another VPN is currently active. Please disable the other VPN before enabling Acutis Firewall.") },
+            title = { Text(stringResource(R.string.vpn_conflict_title)) },
+            text = { Text(stringResource(R.string.vpn_conflict_message)) },
             confirmButton = {
                 TextButton(onClick = viewModel::dismissVpnConflictAlert) {
                     Text("OK")

@@ -41,10 +41,17 @@ class FirewallVpnService : VpnService() {
     @Inject
     lateinit var timeRuleRepository: TimeRuleRepository
 
-    private var vpnInterface: ParcelFileDescriptor? = null
+    @Volatile
     private var isRunning = false
     private val serviceScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private var blockedDomains: Set<String> = emptySet()
+
+    /**
+     * Ordering for starts, the automatic retry, stops, onRevoke and the packet
+     * loop. Only the gate's first teardown runs; it also refuses to let a start
+     * that a stop already invalidated publish a tunnel or persist "enabled".
+     */
+    private val gate = VpnLifecycleGate<ParcelFileDescriptor>()
 
     companion object {
         private const val TAG = "FirewallVPN"
@@ -62,8 +69,9 @@ class FirewallVpnService : VpnService() {
 
         /**
          * Set by the boot/update receiver. Automatic starts may retry a failed
-         * establish() once because they can race the system's VPN readiness; a
-         * user tap must not silently retry a revoked consent.
+         * establish() once because they can race the system's VPN readiness, and
+         * they yield the slot while another VPN is active instead of displacing
+         * it. A user tap must not silently retry a revoked consent.
          */
         const val EXTRA_AUTOMATIC = "com.acutis.firewall.EXTRA_AUTOMATIC"
         private const val NOTIFICATION_ID = 1
@@ -159,7 +167,18 @@ class FirewallVpnService : VpnService() {
         when (intent?.action) {
             ACTION_START -> {
                 val automatic = intent?.getBooleanExtra(EXTRA_AUTOMATIC, false) ?: false
-                if (enterForeground()) startVpn(retryOnEstablishFailure = automatic) else stopSelf()
+                if (enterForeground()) {
+                    // Claimed here, on the command thread, before the coroutine
+                    // exists: a stop delivered after this point is that
+                    // lifecycle's stop and invalidates the attempt, while a fresh
+                    // start after a completed stop gets a new attempt.
+                    val attempt = gate.begin()
+                    if (attempt != null) {
+                        startVpn(attempt, retryOnEstablishFailure = automatic, automatic = automatic)
+                    } else {
+                        Log.d(TAG, "Start ignored, a start is already in progress or running")
+                    }
+                } else stopSelf()
             }
             ACTION_STOP -> handleStopRequest(
                 intent?.getBooleanExtra(EXTRA_PIN_VERIFIED, false) ?: false
@@ -172,12 +191,27 @@ class FirewallVpnService : VpnService() {
                     stopSelf()
                     return START_NOT_STICKY
                 }
+                // Claim synchronously too: a stop delivered while the persisted
+                // flag is read must invalidate this restart, not race it.
+                val attempt = gate.begin()
+                if (attempt == null) {
+                    Log.d(TAG, "Service restart ignored, a start is already in progress")
+                    return START_STICKY
+                }
                 serviceScope.launch {
-                    if (settingsDataStore.isFirewallEnabled() && !isRunning) {
-                        Log.d(TAG, "Service restarted by system, restarting VPN")
-                        startVpn(retryOnEstablishFailure = true)
-                    } else if (!settingsDataStore.isFirewallEnabled()) {
-                        stopSelf()
+                    try {
+                        if (settingsDataStore.isFirewallEnabled()) {
+                            Log.d(TAG, "Service restarted by system, restarting VPN")
+                            startVpn(attempt, retryOnEstablishFailure = true, automatic = true)
+                        } else {
+                            abandonStart(attempt) { stopSelf() }
+                        }
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Error checking whether to restore the firewall", e)
+                        abandonStart(attempt) {
+                            settingsDataStore.setFirewallEnabled(false)
+                            stopSelf()
+                        }
                     }
                 }
             }
@@ -233,96 +267,203 @@ class FirewallVpnService : VpnService() {
         }
     }
 
-    private fun startVpn(retryOnEstablishFailure: Boolean = false) {
-        if (isRunning) return
-
+    /**
+     * Builds the tunnel and runs it. [attempt] was claimed synchronously by
+     * onStartCommand through [VpnLifecycleGate.begin], so a stop delivered from
+     * that point on invalidates this attempt; [automatic] marks starts the user did
+     * not ask for: boot, update restore, START_STICKY redelivery and the one retry
+     * those allow. Those yield the VPN slot to another running VPN instead of
+     * trading it back and forth; [retryOnEstablishFailure] additionally permits the
+     * single delayed retry of an establish() that raced the platform's VPN
+     * readiness.
+     */
+    private fun startVpn(
+        attempt: VpnStartAttempt,
+        retryOnEstablishFailure: Boolean,
+        automatic: Boolean,
+    ) {
         serviceScope.launch {
+            // On a successful commit the gate owns the descriptor; otherwise this
+            // coroutine still does and closes it, including when a stop won while
+            // establish() was blocked.
+            var pendingTunnel: ParcelFileDescriptor? = null
             try {
-                // Get system DNS before starting VPN (VPN will change network properties)
-                val systemDnsServers = getSystemDnsServers()
-
-                dnsMutex.withLock {
-                    upstreamOrder = UpstreamDns.candidates(
-                        systemServers = systemDnsServers,
-                        override = getConfiguredDnsServer(),
-                        fallback = FALLBACK_DNS,
-                    )
-                    Log.d(TAG, "Upstream DNS candidates: $upstreamOrder")
-                }
-
-                blockedDomains = loadBlockedDomains()
-                Log.d(TAG, "Loaded ${blockedDomains.size} blocked domains")
-                // Log first 10 domains for debugging
-                blockedDomains.take(10).forEach { Log.d(TAG, "  Blocked: $it") }
-
-                val builder = Builder()
-                    .setSession("Acutis Firewall")
-                    .setMtu(MTU)
-                    .addAddress(VPN_ADDRESS, 24)
-                    // Set DNS server that apps will use - we'll intercept queries to this
-                    .addDnsServer(INTERCEPT_DNS)
-                    // Route only DNS server IPs through VPN
-                    .addRoute(INTERCEPT_DNS, 32)
-                    .addRoute("8.8.4.4", 32)
-                    // establish() returns a non-blocking tunnel by default. The packet
-                    // loop below relies on a blocking read; without this, read() returns
-                    // immediately when the queue is empty (0 or EAGAIN) and the loop
-                    // either exits or spins.
-                    .setBlocking(true)
-
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    builder.setMetered(false)
-                }
-
-                // establish() returns null when consent is missing or revoked —
-                // including the boot-time window where the platform has not yet
-                // restored the app's VPN authorization. prepare() == null means
-                // consent is in place; a non-null intent means the user must
-                // re-consent, which no background retry can fix.
-                val consentIntent = prepare(this@FirewallVpnService)
-                if (consentIntent != null) {
-                    Log.w(TAG, "VPN consent required, cannot start automatically")
-                    settingsDataStore.setFirewallEnabled(false)
-                    stopSelf()
-                    return@launch
-                }
-
-                vpnInterface = builder.establish()
-
-                if (vpnInterface != null) {
-                    isRunning = true
-                    // The notification was already posted in onStartCommand() so the
-                    // foreground-service deadline is met before this slower setup.
-                    settingsDataStore.setFirewallEnabled(true)
-                    Log.d(TAG, "VPN established successfully")
-                    registerNetworkCallback()
-
-                    // Check if lockdown mode is enabled and warn user
-                    checkLockdownMode()
-
-                    runVpnLoop()
-                } else {
-                    Log.e(TAG, "Failed to establish VPN")
-                    if (retryOnEstablishFailure) {
-                        // An automatic start (boot, update restore) can race the
-                        // system's VPN readiness and get null from establish().
-                        // One delayed retry recovers it; user-initiated starts do
-                        // not retry because a consent problem will not heal.
-                        delay(BOOT_RETRY_DELAY_MS)
-                        startVpn(retryOnEstablishFailure = false)
+                var remainingAttempts = if (retryOnEstablishFailure) 2 else 1
+                while (true) {
+                    // Checked before every expensive step and again after the retry
+                    // delay: a stop that landed before this coroutine ran, during
+                    // setup or during the delay wins over the whole start.
+                    if (!gate.isCurrent(attempt)) {
+                        Log.d(TAG, "Start was stopped, abandoning it")
                         return@launch
                     }
-                    // The persisted flag must follow reality: leaving it true shows
-                    // "Firewall is enabled" while nothing is filtered.
-                    settingsDataStore.setFirewallEnabled(false)
-                    stopSelf()
+
+                    if (VpnConflictDetector.shouldDeferToActiveVpn(
+                            automatic = automatic,
+                            vpnActive = VpnConflictDetector.isVpnActive(this@FirewallVpnService),
+                        )
+                    ) {
+                        // prepare()/establish() are never reached: two VPNs would
+                        // trade the single slot back and forth. Record why
+                        // protection is off instead of disappearing silently.
+                        Log.w(TAG, "Another VPN is active, not taking the slot")
+                        stopWithConflict(attempt)
+                        return@launch
+                    }
+
+                    // Get system DNS before starting VPN (VPN will change network properties)
+                    val systemDnsServers = getSystemDnsServers()
+
+                    dnsMutex.withLock {
+                        upstreamOrder = UpstreamDns.candidates(
+                            systemServers = systemDnsServers,
+                            override = getConfiguredDnsServer(),
+                            fallback = FALLBACK_DNS,
+                        )
+                        Log.d(TAG, "Upstream DNS candidates: $upstreamOrder")
+                    }
+
+                    blockedDomains = loadBlockedDomains()
+                    Log.d(TAG, "Loaded ${blockedDomains.size} blocked domains")
+                    // Log first 10 domains for debugging
+                    blockedDomains.take(10).forEach { Log.d(TAG, "  Blocked: $it") }
+
+                    val builder = Builder()
+                        .setSession("Acutis Firewall")
+                        .setMtu(MTU)
+                        .addAddress(VPN_ADDRESS, 24)
+                        // Set DNS server that apps will use - we'll intercept queries to this
+                        .addDnsServer(INTERCEPT_DNS)
+                        // Route only DNS server IPs through VPN
+                        .addRoute(INTERCEPT_DNS, 32)
+                        .addRoute("8.8.4.4", 32)
+                        // establish() returns a non-blocking tunnel by default. The
+                        // packet loop below relies on a blocking read; without this,
+                        // read() returns immediately when the queue is empty (0 or
+                        // EAGAIN) and the loop either exits or spins.
+                        .setBlocking(true)
+
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        builder.setMetered(false)
+                    }
+
+                    // The setup above suspends (database, DataStore), so a stop can
+                    // have won while it ran; establishing now would resurrect a
+                    // tunnel the service no longer owns.
+                    if (!gate.isCurrent(attempt)) {
+                        Log.d(TAG, "Stopped while starting, abandoning start")
+                        return@launch
+                    }
+
+                    // establish() returns null when consent is missing or revoked —
+                    // including the boot-time window where the platform has not yet
+                    // restored the app's VPN authorization. prepare() == null means
+                    // consent is in place; a non-null intent means the user must
+                    // re-consent, which no background retry can fix.
+                    val consentIntent = prepare(this@FirewallVpnService)
+                    if (consentIntent != null) {
+                        Log.w(TAG, "VPN consent required, cannot start automatically")
+                        abandonStart(attempt) {
+                            settingsDataStore.setFirewallEnabled(false)
+                            stopSelf()
+                        }
+                        return@launch
+                    }
+
+                    val established = builder.establish()
+                    pendingTunnel = established
+
+                    if (established != null) {
+                        val tunnel = established
+                        // commit() publishes enabled=true, registers callbacks and
+                        // accepts the descriptor only while this attempt is still
+                        // current; a stop that won first makes it return false.
+                        val committed = gate.commit(attempt, tunnel) {
+                            publishRunningTunnel()
+                        }
+                        if (!committed) {
+                            // The stop already persisted "disabled"; it never saw
+                            // this descriptor, so the start still closes it.
+                            Log.d(TAG, "Stopped while establishing, discarding the tunnel")
+                            return@launch
+                        }
+                        pendingTunnel = null
+                        runVpnLoop(attempt, tunnel)
+                        return@launch
+                    }
+
+                    Log.e(TAG, "Failed to establish VPN")
+                    remainingAttempts--
+                    if (remainingAttempts <= 0) {
+                        // The persisted flag must follow reality: leaving it true
+                        // shows "Firewall is enabled" while nothing is filtered.
+                        abandonStart(attempt) {
+                            settingsDataStore.setFirewallEnabled(false)
+                            stopSelf()
+                        }
+                        return@launch
+                    }
+                    // An automatic start (boot, update restore) can race the
+                    // system's VPN readiness and get null from establish(). One
+                    // delayed retry recovers it; user-initiated starts do not retry
+                    // because a consent problem will not heal. The retry keeps this
+                    // same attempt, so a stop during the delay cancels it instead
+                    // of being reset, and the loop top re-checks the active VPN
+                    // before prepare()/establish().
+                    delay(BOOT_RETRY_DELAY_MS)
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Error starting VPN", e)
-                settingsDataStore.setFirewallEnabled(false)
-                stopSelf()
+                abandonStart(attempt) {
+                    settingsDataStore.setFirewallEnabled(false)
+                    stopSelf()
+                }
+            } finally {
+                runCatching { pendingTunnel?.close() }
             }
         }
+    }
+
+    /**
+     * Ends a start that never published (consent missing, establish() returned
+     * null or setup threw), but only while [attempt] still owns the lifecycle: a
+     * start that lost to a stop must not write "disabled" over the winner's
+     * conflict record or stop a newer lifecycle.
+     */
+    private fun abandonStart(attempt: VpnStartAttempt, record: suspend () -> Unit) {
+        gate.abandon(attempt) {
+            runCatching { runBlocking { record() } }
+                .onFailure { Log.w(TAG, "Could not record the failed start", it) }
+        }
+    }
+
+    /**
+     * Makes an established tunnel visible. Runs from [VpnLifecycleGate.commit]
+     * under the gate's lock, so a stop either runs before the commit (and commit
+     * refuses) or after it (and reverses everything published here). The persisted
+     * writes go first: if either fails, commit does not happen and [startVpn]'s
+     * catch records "disabled" instead of a half-published tunnel.
+     */
+    private fun publishRunningTunnel() {
+        runBlocking {
+            // The persisted flag must describe the tunnel that is actually up.
+            settingsDataStore.setFirewallEnabled(true)
+            // A tunnel is up, so any earlier conflict is stale: the other VPN
+            // left (or this was a manual start) and filtering is real again.
+            settingsDataStore.setVpnConflictDetected(false)
+        }
+        VpnConflictNotifier.clear(this)
+        // The notification was already posted in onStartCommand() so the
+        // foreground-service deadline is met before this slower setup.
+        isRunning = true
+        Log.d(TAG, "VPN established successfully")
+        registerNetworkCallback()
+
+        // Check if lockdown mode is enabled and warn user. Best-effort: the tunnel
+        // is up and persisted by now, so a platform getter failing here must not
+        // turn a successful start into a "failed" one.
+        runCatching { checkLockdownMode() }
+            .onFailure { Log.w(TAG, "Could not check lockdown mode", it) }
     }
 
     private suspend fun loadBlockedDomains(): Set<String> {
@@ -331,16 +472,32 @@ class FirewallVpnService : VpnService() {
             .toSet()
     }
 
-    private fun runVpnLoop() {
+    /**
+     * Reads the tunnel this attempt established. Both the descriptor and the
+     * lifecycle token are passed in, so a loop whose lifecycle already ended can
+     * never read — or tear down — the fresh tunnel a later start owns.
+     */
+    private fun runVpnLoop(attempt: VpnStartAttempt, tunnel: ParcelFileDescriptor) {
         serviceScope.launch {
-            val fd = vpnInterface?.fileDescriptor ?: return@launch
-            val inputStream = FileInputStream(fd)
-            val outputStream = FileOutputStream(fd)
+            // A stop can win between commit() and this coroutine starting; the
+            // teardown then owns the descriptor and could already have closed it.
+            if (!gate.isRunning(attempt)) return@launch
+
+            val inputStream = runCatching { FileInputStream(tunnel.fileDescriptor) }
+                .getOrElse {
+                    Log.d(TAG, "Tunnel closed before the packet loop started", it)
+                    return@launch
+                }
+            val outputStream = runCatching { FileOutputStream(tunnel.fileDescriptor) }
+                .getOrElse {
+                    Log.d(TAG, "Tunnel closed before the packet loop started", it)
+                    return@launch
+                }
             val buffer = ByteArray(MTU)
 
             Log.d(TAG, "Starting VPN packet loop")
 
-            while (isRunning && vpnInterface != null) {
+            while (gate.isRunning(attempt)) {
                 try {
                     val length = inputStream.read(buffer)
                     if (length <= 0) {
@@ -352,19 +509,23 @@ class FirewallVpnService : VpnService() {
                     val packetData = buffer.copyOf(length)
                     handlePacket(packetData, outputStream)
                 } catch (e: Exception) {
-                    if (isRunning) {
+                    if (gate.isRunning(attempt)) {
                         Log.e(TAG, "Error in VPN loop", e)
                     }
                     break
                 }
             }
             Log.d(TAG, "VPN loop ended")
-            if (isRunning) {
-                // The tunnel died without a user stop (system revoked it, another
-                // VPN took the slot). Same rule as a failed establish: the UI must
-                // not claim protection that is no longer running.
-                settingsDataStore.setFirewallEnabled(false)
-                stopVpn()
+            if (gate.isRunning(attempt)) {
+                // The tunnel died without a user stop: the system revoked it, and
+                // another VPN taking the slot is the usual reason. If a VPN is
+                // active, report the conflict; tearDownIfRunning only lets this
+                // loop tear down the tunnel it actually owned, and its single-winner
+                // gate keeps onRevoke from duplicating the cleanup or warning.
+                tearDownIfRunning(
+                    attempt,
+                    conflict = VpnConflictDetector.isVpnActive(this@FirewallVpnService),
+                )
             }
         }
     }
@@ -641,26 +802,100 @@ class FirewallVpnService : VpnService() {
     }
 
     private fun stopVpn() {
-        Log.d(TAG, "Stopping VPN")
+        tearDown(conflict = false)
+    }
+
+    /**
+     * The single teardown for every way the tunnel can end: a user stop, a revoked
+     * tunnel and a packet loop that lost its interface.
+     *
+     * The gate makes the first caller the only caller. Its worst rival — a start
+     * still inside establish() — either already published, in which case this
+     * teardown runs after it and reverses it, or has not, in which case the stop
+     * latches first and the start's commit is refused. The persisted state is
+     * written synchronously (runBlocking, as before) because the process can be
+     * killed the moment stopSelf() returns; the notification is best-effort on top
+     * of it and its failure must not undo the record. A normal stop clears any
+     * stale conflict, while a conflict stop keeps and reports it.
+     */
+    private fun tearDown(conflict: Boolean) {
+        val won = gate.stop { tunnel -> finishTeardown(conflict, tunnel) }
+        if (!won) Log.d(TAG, "Teardown already handled, ignoring")
+    }
+
+    /**
+     * The packet loop's own exit. Tied to the loop's attempt, so a loop from a
+     * lifecycle that already ended cannot tear down the fresh tunnel a later start
+     * owns; when a stop already won, the loser does nothing.
+     */
+    private fun tearDownIfRunning(attempt: VpnStartAttempt, conflict: Boolean) {
+        val won = gate.stopIfRunning(attempt) { tunnel -> finishTeardown(conflict, tunnel) }
+        if (!won) Log.d(TAG, "Tunnel already torn down, ignoring packet-loop exit")
+    }
+
+    /** An automatic start stood down because another VPN owns the slot. */
+    private fun stopWithConflict(attempt: VpnStartAttempt) {
+        val won = gate.stopIfCurrent(attempt) { tunnel ->
+            finishTeardown(conflict = true, tunnel = tunnel)
+        }
+        if (!won) Log.d(TAG, "Start already stopped, not reporting a conflict")
+    }
+
+    /**
+     * Runs at most once per lifecycle, under the gate's lock, so it cannot
+     * interleave with a publication or with a later fresh start.
+     */
+    private fun finishTeardown(conflict: Boolean, tunnel: ParcelFileDescriptor?) {
+        Log.d(TAG, "Stopping VPN (conflict=$conflict)")
         isRunning = false
         unregisterNetworkCallback()
-        // Use runBlocking to ensure DataStore writes complete before stopping service
-        runBlocking {
-            settingsDataStore.setFirewallEnabled(false)
-            settingsDataStore.setLockdownModeDetected(false)
-        }
-        vpnInterface?.close()
-        vpnInterface = null
+        // Use runBlocking to ensure DataStore writes complete before stopping
+        // service. A failed write must not skip the warning or the tunnel cleanup:
+        // onRevoke runs on the main thread and must not throw into the framework.
+        runCatching {
+            runBlocking {
+                settingsDataStore.setFirewallEnabled(false)
+                settingsDataStore.setLockdownModeDetected(false)
+                settingsDataStore.setVpnConflictDetected(conflict)
+            }
+        }.onFailure { Log.e(TAG, "Could not persist the stopped state", it) }
+        runCatching { tunnel?.close() }
+        // Remove the ongoing status first so the warning is not raced off screen.
         stopForeground(STOP_FOREGROUND_REMOVE)
+        if (conflict) {
+            VpnConflictNotifier.show(this)
+        } else {
+            VpnConflictNotifier.clear(this)
+        }
         stopSelf()
+    }
+
+    /**
+     * The platform revoked the tunnel: either another VPN took the slot or the user
+     * turned the VPN off from system settings. Only the former is a conflict, but
+     * both must leave the persisted flag disabled so the UI cannot claim protection
+     * that is gone. Runs on the main thread, hence the synchronous write in
+     * [finishTeardown]; the gate's single teardown keeps an in-flight stop from
+     * being duplicated or overwriting the winner's conflict state.
+     */
+    override fun onRevoke() {
+        val anotherVpnActive = VpnConflictDetector.isVpnActive(this)
+        Log.w(TAG, "VPN revoked (another VPN active=$anotherVpnActive)")
+        tearDown(conflict = anotherVpnActive)
+        super.onRevoke()
     }
 
     override fun onDestroy() {
         super.onDestroy()
+        serviceScope.cancel()
+        // Closing the gate waits for any publication already under the gate's
+        // lock, then takes the tunnel it published. Everything that publication
+        // makes visible is undone afterwards, so a start that was mid-flight
+        // cannot leave a callback registered or the flag enabled on a dead service.
+        val tunnel = gate.destroy()
         isRunning = false
         unregisterNetworkCallback()
-        serviceScope.cancel()
-        vpnInterface?.close()
+        runCatching { tunnel?.close() }
     }
 
     private fun createNotificationChannel() {
@@ -692,18 +927,16 @@ class FirewallVpnService : VpnService() {
             val lockdownEnabled = isLockdownEnabled
             val alwaysOn = isAlwaysOn
             Log.d(TAG, "VPN status - isAlwaysOn: $alwaysOn, isLockdownEnabled: $lockdownEnabled")
+            // Persisted here, while the gate still holds this lifecycle open, so a
+            // stop that follows records "false" after it; a coroutine launched from
+            // here could otherwise write "true" over the stopped state.
+            runCatching {
+                runBlocking { settingsDataStore.setLockdownModeDetected(lockdownEnabled) }
+            }.onFailure { Log.e(TAG, "Could not persist the lockdown state", it) }
             if (lockdownEnabled) {
                 Log.w(TAG, "VPN lockdown mode is enabled - internet may not work properly")
                 // Save to DataStore so UI can show a dialog
-                serviceScope.launch {
-                    settingsDataStore.setLockdownModeDetected(true)
-                }
                 showLockdownWarning()
-            } else {
-                // Clear the lockdown flag if not in lockdown mode
-                serviceScope.launch {
-                    settingsDataStore.setLockdownModeDetected(false)
-                }
             }
         } else {
             Log.d(TAG, "Lockdown check skipped - requires API 29+, current: ${Build.VERSION.SDK_INT}")

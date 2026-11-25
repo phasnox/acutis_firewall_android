@@ -69,7 +69,9 @@ red, así que el router o la operadora no ven más que antes de instalar la app.
   no las ve. Desactiva los dos en el teléfono de un niño. Con un resolutor de red esto no
   pasa: el resolutor es el que recibe la pregunta.
 - **Una VPN a la vez.** Un filtro DNS local es un servicio VPN. Cualquier otra app de VPN lo
-  sustituye, y Android solo muestra una VPN activa.
+  sustituye, y Android solo muestra una VPN activa. Acutis avisa de que hay otra VPN activa
+  y no se reinicia automáticamente por encima de ella. Desactiva la otra VPN antes de volver
+  a activar Acutis.
 - **El bloqueo es por nombre.** Un sitio recién registrado, o contenido para adultos
   alojado en un dominio compartido que también sirve páginas legítimas, puede no estar
   bloqueado hasta que una lista se actualice.

@@ -54,6 +54,7 @@ class SettingsDataStore @Inject constructor(
         private val SOCIAL_MEDIA_BLOCK_ENABLED = booleanPreferencesKey("social_media_block_enabled")
         private val AUTO_START_ENABLED = booleanPreferencesKey("auto_start_enabled")
         private val LOCKDOWN_MODE_DETECTED = booleanPreferencesKey("lockdown_mode_detected")
+        private val VPN_CONFLICT_DETECTED = booleanPreferencesKey("vpn_conflict_detected")
         private val DEFAULT_TIME_RULES_CREATED = booleanPreferencesKey("default_time_rules_created")
         private val INITIAL_DOWNLOAD_PROMPT_SHOWN = booleanPreferencesKey("initial_download_prompt_shown")
         private val UNINSTALL_PROTECTION_ENABLED = booleanPreferencesKey("uninstall_protection_enabled")
@@ -103,6 +104,16 @@ class SettingsDataStore @Inject constructor(
 
     val lockdownModeDetected: Flow<Boolean> = dataStore.data.map { prefs ->
         prefs[LOCKDOWN_MODE_DETECTED] ?: false
+    }
+
+    /**
+     * True while another VPN holds the single VpnService slot, so Acutis is not
+     * filtering. Persisted so the Home alert survives process recreation; the
+     * service records the conflict when it is displaced and clears it after a
+     * successful establish.
+     */
+    val vpnConflictDetected: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[VPN_CONFLICT_DETECTED] ?: false
     }
 
     val uninstallProtectionEnabled: Flow<Boolean> = dataStore.data.map { prefs ->
@@ -176,6 +187,12 @@ class SettingsDataStore @Inject constructor(
     suspend fun setLockdownModeDetected(detected: Boolean) {
         dataStore.edit { prefs ->
             prefs[LOCKDOWN_MODE_DETECTED] = detected
+        }
+    }
+
+    suspend fun setVpnConflictDetected(detected: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[VPN_CONFLICT_DETECTED] = detected
         }
     }
 
