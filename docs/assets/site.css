@@ -299,6 +299,8 @@ nav {
 
 .phone-frame img {
     width: 100%;
+    /* The img height="1526" attribute would otherwise pin the height and stretch the screenshot. */
+    height: auto;
     border-radius: 28px;
     display: block;
 }
