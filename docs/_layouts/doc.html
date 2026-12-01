@@ -168,11 +168,14 @@
         footer a { color: rgba(255, 255, 255, 0.75); text-decoration: none; }
         footer a:hover { color: white; text-decoration: underline; }
 
+        @media (max-width: 760px) {
+            /* Logo lockup (300px) plus every nav link (367px) only fits above ~715px; Privacy stays in the footer. */
+            .nav-links a.nav-privacy { display: none; }
+        }
         @media (max-width: 640px) {
             .logo span { font-size: 1.1rem; }
             .logo img { height: 40px; width: 40px; }
             .nav-links a { padding: 8px 10px; }
-            .nav-links a.nav-privacy { display: none; }
             .doc { padding-top: 32px; }
             .doc h1 { font-size: 1.8rem; }
         }

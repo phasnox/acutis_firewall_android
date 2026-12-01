@@ -81,6 +81,7 @@ nav {
     font-weight: 400;
     font-size: 1.5rem;
     color: #243447;
+    white-space: nowrap;
 }
 
 .footer-brand .logo span {
@@ -861,13 +862,25 @@ footer {
     }
 }
 
+/* Header: the logo lockup (300px) plus every nav link (486px) only fits above ~870px. */
+@media (max-width: 900px) {
+    .nav-links a:not(.nav-cta) {
+        display: none;
+    }
+}
+
 @media (max-width: 640px) {
     .section {
         padding: 70px 0;
     }
 
-    .nav-links a:not(.nav-cta) {
-        display: none;
+    .logo span {
+        font-size: 1.1rem;
+    }
+
+    .logo img {
+        height: 40px;
+        width: 40px;
     }
 
     .feature-grid {
@@ -888,6 +901,13 @@ footer {
 
     .footer-links-group {
         gap: 40px;
+    }
+}
+
+@media (max-width: 420px) {
+    /* Icon only: the wordmark does not fit beside Download. */
+    .logo span {
+        display: none;
     }
 }
 
