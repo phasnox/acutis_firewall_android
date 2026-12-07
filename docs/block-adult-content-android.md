@@ -15,11 +15,11 @@ Firewall. Family Link is the least work if your child already has a Google accou
 on-device filter is the only one that works on a phone with no Google account and no
 upstream provider seeing the queries.
 
-| Method | Account needed | Covers every app | Who sees the DNS queries |
+| Method | Account needed | Covers apps on the phone | Who sees the DNS queries |
 |---|---|---|---|
 | Google Family Link | Yes, on both phones | Yes | Google |
 | Private DNS resolver | No | Yes, until the browser switches to its own DoH | The resolver operator |
-| Acutis Firewall | No | Yes, except traffic that bypasses system DNS | Nobody — answered on the phone |
+| Acutis Firewall | No | Apps that resolve through the phone's DNS or a well-known public resolver | Nobody — answered on the phone |
 
 ## Method 1: Google Family Link
 

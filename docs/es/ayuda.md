@@ -19,8 +19,8 @@ entrar después de olvidar el PIN.
 - **[Cómo bloquear YouTube en Android](bloquear-youtube-android.html)** Bloquea la app y
   youtube.com, o permítelos solo a ciertas horas, sin root y sin cuenta de Google.
 - **[Filtro DNS en Android para control parental](filtro-dns-android.html)** Por qué el
-  filtrado DNS cubre todas las apps y en qué se diferencia un filtro local de un resolutor
-  con filtro.
+  filtrado DNS cubre la mayoría de las apps y en qué se diferencia un filtro local de un
+  resolutor con filtro.
 - **[Alternativa a Family Link para Android (gratis)](alternativa-family-link.html)** Qué
   hace bien Family Link, dónde no encaja y qué hace en su lugar un filtro en el propio móvil.
 

@@ -19,9 +19,6 @@ import java.net.InetAddress
  */
 internal object UpstreamDns {
 
-    /** Addresses the tunnel intercepts; forwarding to one would send the query back into us. */
-    internal val INTERCEPTED_HOSTS = setOf("8.8.8.8", "8.8.4.4")
-
     /**
      * @param systemServers the active network's resolvers, captured before the VPN
      *   is established so the list cannot become the tunnel's own address.
@@ -35,10 +32,13 @@ internal object UpstreamDns {
     ): List<InetAddress> {
         if (override != null) return listOf(override)
 
+        // A resolver the tunnel also intercepts stays a legal upstream: every
+        // forwarding socket is protect()ed, so it leaves on the real network
+        // instead of re-entering the tunnel. Excluding them — as this did while
+        // only Google's two addresses were routed — stranded any network whose
+        // only resolver was one of them, leaving DNS on the public fallback.
         val usable = systemServers.filter { candidate ->
-            !candidate.isAnyLocalAddress &&
-                !candidate.isLoopbackAddress &&
-                candidate.hostAddress !in INTERCEPTED_HOSTS
+            !candidate.isAnyLocalAddress && !candidate.isLoopbackAddress
         }.distinct()
 
         // IPv4 before IPv6, each group keeping the network's own order.

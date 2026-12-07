@@ -6,7 +6,7 @@ Acutis is a free parental control app for Android. It blocks adult content, malw
 • Block adult and pornographic websites with a comprehensive blocklist
 • Protect against malware and phishing attacks with real-time DNS filtering
 • Optional blocking for gambling sites and social media platforms
-• Works across ALL apps, not just browsers
+• Works across apps that use the phone's DNS, not just browsers
 
 <b>Time-Based Controls</b>
 • Set daily screen time limits for specific sites or categories

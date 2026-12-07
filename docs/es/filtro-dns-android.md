@@ -1,7 +1,7 @@
 ---
 layout: doc
 title: "Filtro DNS en Android para control parental (sin root)"
-description: "Cómo el filtrado DNS bloquea contenido adulto y sitios peligrosos en todas las apps, en qué se diferencia de la DNS privada y cuál conviene usar."
+description: "Cómo el filtrado DNS bloquea contenido adulto y sitios peligrosos en las apps que usan el DNS del teléfono, en qué se diferencia de la DNS privada y cuál conviene usar."
 lang: es
 ref: dns-filtering-android
 date: 2026-11-16
@@ -10,7 +10,10 @@ date: 2026-11-16
 # Filtrado DNS para control parental en Android
 
 El filtrado DNS bloquea una página negándose a traducir su nombre a una dirección IP, así
-que funciona en todas las apps del teléfono, no solo en el navegador. Se puede hacer en el
+que funciona en cualquier app que pida al teléfono resolver un nombre — el navegador, el
+webview integrado, la mayoría de apps —, no solo en el navegador. Las apps que resuelven
+los nombres por su cuenta, con un resolutor cifrado o una dirección fija, son la
+excepción; la sección de límites dice exactamente qué queda fuera. Se puede hacer en el
 propio dispositivo con la API `VpnService` de Android — sin root, sin cuenta y sin que
 ningún proveedor vea las consultas — o apuntando la DNS privada de Android a un resolutor
 que filtre por ti, que cuesta menos configurar y entrega el registro de consultas a ese
@@ -27,12 +30,15 @@ Como se pregunta al DNS antes de cada conexión — lo hace el navegador, el web
 de una app, el SDK de publicidad —, filtrar en esa capa cubre todos a la vez. Además es
 barato: una consulta por dominio, no una inspección paquete a paquete.
 
-## Por qué cubre todas las apps
+## Por qué cubre la mayoría de las apps
 
 Una extensión de navegador filtra un navegador. Un servicio de accesibilidad puede leer lo
 que hay en pantalla, pero necesita el permiso de Accesibilidad, que Play restringe y que
 conviene desconfiar en cualquier app. Un filtro DNS basado en VPN se coloca donde el sistema
-operativo pide la resolución de nombres, así que todas las apps del teléfono lo heredan.
+operativo pide la resolución de nombres, así que todas las apps que usan el resolutor del
+sistema lo heredan; y una app que lleva su propia dirección de resolutor también se
+captura, siempre que esa dirección sea uno de los resolutores públicos que el filtro
+encamina por su túnel.
 
 Por eso es la opción estándar sin root en Android. El coste es que el filtrado es por
 dominio: no distingue una página de otra de un mismo sitio, y no inspecciona el vídeo que ya
@@ -78,8 +84,20 @@ red, así que el router o la operadora no ven más que antes de instalar la app.
 - **La app ve un error de red, no una página de bloqueo.** Los dominios bloqueados
   responden NXDOMAIN, así que el navegador muestra su propio "no se puede acceder al
   sitio". No hay página propia ni mensaje por sitio.
-- **Tráfico que nunca pregunta al DNS.** Las apps que llevan una IP escrita a mano o que usan
-  su propio resolutor cifrado quedan fuera del filtrado DNS.
+- **Lo que Acutis sí captura.** El resolutor que Android entrega a las apps, más los
+  resolutores públicos conocidos — Google, Cloudflare, Quad9 y OpenDNS, en IPv4 e IPv6 — en
+  el puerto 53, por UDP y por TCP. Una app que lleve una de esas direcciones escrita a mano
+  para DNS sin cifrar se filtra, y el DNS cifrado a esas mismas direcciones falla en lugar
+  de colarse: el túnel encamina la dirección y descarta todo lo que no sea el puerto 53.
+- **Tráfico que nunca pregunta al DNS.** Las apps que llevan una IP escrita a mano, o que
+  resuelven con su propio resolutor cifrado en otro endpoint, quedan fuera del filtrado
+  DNS. Las apps de redes sociales suelen hacer una cosa u otra, por eso una red social
+  bloqueada puede seguir funcionando en su propia app mientras el mismo sitio está
+  bloqueado en el navegador.
+- **Los resolutores de tu propia red no se encaminan.** Suelen ser el router, y un túnel
+  que solo filtra DNS descarta el resto de puertos que encamina, así que capturarlos
+  rompería las páginas del propio router y los portales cautivos. Una app que resuelva a
+  través de la dirección del router no se filtra.
 
 ## Cómo comprobar que funciona
 

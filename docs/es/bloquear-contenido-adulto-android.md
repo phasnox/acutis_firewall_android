@@ -15,11 +15,11 @@ teléfono, como Acutis Firewall. Family Link es lo más rápido si el niño ya t
 Google; el filtro en el dispositivo es la única opción que funciona en un teléfono sin
 cuenta de Google y sin que ningún proveedor vea las consultas.
 
-| Método | ¿Hace falta cuenta? | Cubre todas las apps | Quién ve las consultas DNS |
+| Método | ¿Hace falta cuenta? | Cubre las apps del teléfono | Quién ve las consultas DNS |
 |---|---|---|---|
 | Google Family Link | Sí, en los dos teléfonos | Sí | Google |
 | DNS privada con filtro | No | Sí, hasta que el navegador usa su propio DoH | El operador del resolutor |
-| Acutis Firewall | No | Sí, salvo el tráfico que esquiva el DNS del sistema | Nadie: se responde en el teléfono |
+| Acutis Firewall | No | Las apps que resuelven con el DNS del teléfono o con un resolutor público conocido | Nadie: se responde en el teléfono |
 
 ## Método 1: Google Family Link
 

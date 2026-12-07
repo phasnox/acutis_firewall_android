@@ -23,10 +23,13 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.io.InputStream
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
-import java.nio.ByteBuffer
+import java.net.InetSocketAddress
+import java.net.Socket
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -45,6 +48,18 @@ class FirewallVpnService : VpnService() {
     private var isRunning = false
     private val serviceScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private var blockedDomains: Set<String> = emptySet()
+
+    /**
+     * TCP flows this tunnel is answering, keyed by the client/server 4-tuple. Only
+     * needed to reassemble a query split across segments; DNS over TCP connections
+     * are short-lived, so [MAX_TCP_FLOWS] bounds the map instead of tracking ages.
+     */
+    private val tcpFlows = ConcurrentHashMap<String, TcpFlow>()
+    private val tcpMutex = Mutex()
+
+    private class TcpFlow(val serverIsn: Long) {
+        val stream = DnsStreamBuffer()
+    }
 
     /**
      * Ordering for starts, the automatic retry, stops, onRevoke and the packet
@@ -79,6 +94,8 @@ class FirewallVpnService : VpnService() {
         private const val CHANNEL_ID = "firewall_channel"
         private const val WARNING_CHANNEL_ID = "firewall_warning_channel"
         private const val VPN_ADDRESS = "10.0.0.2"
+        /** ULA address so the tunnel can carry IPv6 DNS. Nothing else is routed over it. */
+        private const val VPN_ADDRESS_V6 = "fd00:ac15::2"
         private const val MTU = 1500
         private const val DNS_PORT = 53
 
@@ -88,8 +105,9 @@ class FirewallVpnService : VpnService() {
         /** Wait before the single automatic-start establish() retry. */
         private const val BOOT_RETRY_DELAY_MS = 5000L
 
-        // Use Google DNS as our "fake" DNS that we intercept
-        private const val INTERCEPT_DNS = "8.8.8.8"
+        /** Upper bound on remembered TCP flows; DNS over TCP connections are short-lived. */
+        private const val MAX_TCP_FLOWS = 128
+
         // Fallback DNS if system DNS is not available
         private val FALLBACK_DNS = InetAddress.getByName("1.1.1.1")
     }
@@ -332,16 +350,22 @@ class FirewallVpnService : VpnService() {
                         .setSession("Acutis Firewall")
                         .setMtu(MTU)
                         .addAddress(VPN_ADDRESS, 24)
-                        // Set DNS server that apps will use - we'll intercept queries to this
-                        .addDnsServer(INTERCEPT_DNS)
-                        // Route only DNS server IPs through VPN
-                        .addRoute(INTERCEPT_DNS, 32)
-                        .addRoute("8.8.4.4", 32)
+                        .addAddress(VPN_ADDRESS_V6, 64)
+                        // What the framework resolver hands to apps that ask for one.
+                        // Both are routed below, so those queries arrive here.
+                        .addDnsServer(InterceptDns.IPV4.first())
+                        .addDnsServer(InterceptDns.IPV6.first())
                         // establish() returns a non-blocking tunnel by default. The
                         // packet loop below relies on a blocking read; without this,
                         // read() returns immediately when the queue is empty (0 or
                         // EAGAIN) and the loop either exits or spins.
                         .setBlocking(true)
+
+                    // Only resolver addresses are routed. Everything else keeps
+                    // leaving directly, and this tunnel has no forwarder for it, so a
+                    // broader route would black-hole that traffic.
+                    InterceptDns.IPV4.forEach { builder.addRoute(it, 32) }
+                    InterceptDns.IPV6.forEach { builder.addRoute(it, 128) }
 
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                         builder.setMetered(false)
@@ -456,6 +480,9 @@ class FirewallVpnService : VpnService() {
         // The notification was already posted in onStartCommand() so the
         // foreground-service deadline is met before this slower setup.
         isRunning = true
+        // Half-open flows from an earlier tunnel must not be answered on this one:
+        // their sequence numbers belong to a client that is no longer listening.
+        tcpFlows.clear()
         Log.d(TAG, "VPN established successfully")
         registerNetworkCallback()
 
@@ -531,55 +558,204 @@ class FirewallVpnService : VpnService() {
     }
 
     private fun handlePacket(packetData: ByteArray, outputStream: FileOutputStream) {
-        // Need at least IP header
-        if (packetData.size < 20) return
+        // Anything that is not DNS to port 53 is traffic this tunnel cannot filter;
+        // the routes keep everything else out of here in the first place.
+        val inbound = DnsPacket.parse(packetData) ?: return
+        if (inbound.isTcp) handleTcp(inbound, outputStream) else handleUdp(inbound, outputStream)
+    }
 
-        val version = (packetData[0].toInt() and 0xF0) shr 4
-        if (version != 4) return // IPv4 only
-
-        val headerLength = (packetData[0].toInt() and 0x0F) * 4
-        val protocol = packetData[9].toInt() and 0xFF
-
-        // We only handle UDP (protocol 17)
-        if (protocol != 17) return
-        if (packetData.size < headerLength + 8) return
-
-        val sourcePort = ((packetData[headerLength].toInt() and 0xFF) shl 8) or
-                        (packetData[headerLength + 1].toInt() and 0xFF)
-        val destPort = ((packetData[headerLength + 2].toInt() and 0xFF) shl 8) or
-                      (packetData[headerLength + 3].toInt() and 0xFF)
-
-        // Only handle DNS (port 53)
-        if (destPort != DNS_PORT) return
-
-        val udpLength = ((packetData[headerLength + 4].toInt() and 0xFF) shl 8) or
-                       (packetData[headerLength + 5].toInt() and 0xFF)
-
-        if (packetData.size < headerLength + udpLength) return
-
-        val dnsPayload = packetData.copyOfRange(headerLength + 8, headerLength + udpLength)
-
-        // Extract source and dest IPs for response
-        val sourceIp = packetData.copyOfRange(12, 16)
-        val destIp = packetData.copyOfRange(16, 20)
-
-        // Handle DNS query async
+    private fun handleUdp(inbound: DnsPacket.Inbound, outputStream: FileOutputStream) {
         serviceScope.launch(Dispatchers.IO) {
-            val dnsResponse = processDnsQuery(dnsPayload)
-            if (dnsResponse != null) {
-                val responsePacket = buildUdpResponsePacket(
-                    sourceIp = destIp,
-                    destIp = sourceIp,
-                    sourcePort = DNS_PORT,
-                    destPort = sourcePort,
-                    payload = dnsResponse
-                )
-                writePacket(outputStream, responsePacket)
+            val dnsResponse = processDnsQuery(inbound.payload, tcp = false) ?: return@launch
+            writePacket(outputStream, DnsPacket.buildUdpResponse(inbound, dnsResponse))
+        }
+    }
+
+    /**
+     * Answers DNS over TCP, which needs a real peer: a handshake, the client's
+     * length-prefixed query, then the framed answer and a close.
+     *
+     * Before this existed, TCP to a routed resolver entered the tunnel and was
+     * dropped, so any query that fell back to TCP — a truncated UDP answer, mostly
+     * — failed outright instead of being filtered.
+     */
+    private fun handleTcp(inbound: DnsPacket.Inbound, outputStream: FileOutputStream) {
+        val key = flowKey(inbound)
+
+        if (inbound.flags and DnsPacket.TCP_RST != 0) {
+            tcpFlows.remove(key)
+            return
+        }
+
+        if (inbound.payload.isEmpty()) {
+            if (inbound.flags and DnsPacket.TCP_SYN == 0) return // bare ACK or FIN
+            // Answered inline: the client cannot send its query until the SYN-ACK is
+            // on the wire, and a coroutine hop would only delay that.
+            val flow = newTcpFlow(key)
+            writePacketNow(
+                outputStream,
+                tcpSegment(
+                    inbound = inbound,
+                    sequence = flow.serverIsn,
+                    acknowledgement = inbound.sequence + 1,
+                    flags = DnsPacket.TCP_SYN or DnsPacket.TCP_ACK,
+                    mss = DnsPacket.maxTcpPayload(inbound.isIpv6, MTU),
+                ),
+            )
+            return
+        }
+
+        serviceScope.launch(Dispatchers.IO) {
+            tcpMutex.withLock {
+                // A flow whose SYN was never seen — a tunnel restart, say — is still
+                // answered; refusing would stall the client until its own timeout.
+                val flow = tcpFlows[key] ?: newTcpFlow(key)
+                val queries = flow.stream.append(inbound.payload)
+                if (queries.isEmpty()) {
+                    // Incomplete message: acknowledge the bytes so the client sends
+                    // the rest instead of retransmitting them.
+                    writePacket(
+                        outputStream,
+                        tcpSegment(
+                            inbound = inbound,
+                            sequence = flow.serverIsn + 1,
+                            acknowledgement = nextExpected(inbound),
+                            flags = DnsPacket.TCP_ACK,
+                        ),
+                    )
+                    return@withLock
+                }
+
+                // Answers share one sequence space, so a pipelined second query is
+                // answered on the connection it arrived on.
+                var sequence = flow.serverIsn + 1
+                queries.forEachIndexed { index, query ->
+                    sequence = sendTcpAnswer(
+                        inbound = inbound,
+                        sequence = sequence,
+                        response = processDnsQuery(query, tcp = true),
+                        close = index == queries.lastIndex,
+                        outputStream = outputStream,
+                    )
+                }
             }
         }
     }
 
-    private suspend fun processDnsQuery(dnsPayload: ByteArray): ByteArray? {
+    /**
+     * Writes one framed answer and, when [close] is set, ends the connection.
+     * Returns the sequence number a following answer must continue from.
+     */
+    private suspend fun sendTcpAnswer(
+        inbound: DnsPacket.Inbound,
+        sequence: Long,
+        response: ByteArray?,
+        close: Boolean,
+        outputStream: FileOutputStream,
+    ): Long {
+        val acknowledgement = nextExpected(inbound)
+        if (response == null) {
+            // Nothing answered: close rather than leave the client waiting for a
+            // reply that will never come.
+            if (close) {
+                writePacket(
+                    outputStream,
+                    tcpSegment(
+                        inbound = inbound,
+                        sequence = sequence,
+                        acknowledgement = acknowledgement,
+                        flags = DnsPacket.TCP_FIN or DnsPacket.TCP_ACK,
+                    ),
+                )
+            }
+            return sequence
+        }
+
+        val framed = DnsPacket.frameDns(response)
+        val maxPayload = DnsPacket.maxTcpPayload(inbound.isIpv6, MTU)
+        if (inbound.window in 1 until framed.size) {
+            // Sent anyway: netd's window is far larger than any DNS message, and
+            // holding bytes back would need a retransmission queue this tunnel does
+            // not have.
+            Log.w(
+                TAG,
+                "TCP answer of ${framed.size} bytes exceeds the client's ${inbound.window}-byte window",
+            )
+        }
+
+        var next = sequence
+        var offset = 0
+        while (offset < framed.size) {
+            val end = minOf(offset + maxPayload, framed.size)
+            val lastSegment = end == framed.size
+            val flags = DnsPacket.TCP_ACK or when {
+                !lastSegment -> 0
+                close -> DnsPacket.TCP_PSH or DnsPacket.TCP_FIN
+                else -> DnsPacket.TCP_PSH
+            }
+            writePacket(
+                outputStream,
+                tcpSegment(
+                    inbound = inbound,
+                    sequence = next,
+                    acknowledgement = acknowledgement,
+                    flags = flags,
+                    payload = framed.copyOfRange(offset, end),
+                ),
+            )
+            next += end - offset
+            offset = end
+        }
+        return next
+    }
+
+    /** Sequence number the client expects next: its payload, plus one for a SYN. */
+    private fun nextExpected(inbound: DnsPacket.Inbound): Long =
+        inbound.sequence + inbound.payload.size +
+            (if (inbound.flags and DnsPacket.TCP_SYN != 0) 1 else 0)
+
+    private fun tcpSegment(
+        inbound: DnsPacket.Inbound,
+        sequence: Long,
+        acknowledgement: Long,
+        flags: Int,
+        payload: ByteArray = ByteArray(0),
+        mss: Int? = null,
+    ): ByteArray = DnsPacket.buildTcpSegment(
+        isIpv6 = inbound.isIpv6,
+        sourceIp = inbound.destIp,
+        destIp = inbound.sourceIp,
+        sourcePort = inbound.destPort,
+        destPort = inbound.sourcePort,
+        sequence = sequence,
+        acknowledgement = acknowledgement,
+        flags = flags,
+        payload = payload,
+        mss = mss,
+    )
+
+    private fun newTcpFlow(key: String): TcpFlow {
+        if (tcpFlows.size >= MAX_TCP_FLOWS) {
+            // Flows are short-lived, so dropping all of them costs at most one
+            // retransmitted query and keeps the map from growing for the tunnel's
+            // whole lifetime.
+            tcpFlows.clear()
+        }
+        // Derived from the 4-tuple, so a retransmitted SYN gets the same ISN and the
+        // client's stack accepts the duplicate SYN-ACK.
+        val flow = TcpFlow(key.hashCode().toLong() and 0x7FFFFFFF)
+        tcpFlows[key] = flow
+        return flow
+    }
+
+    private fun flowKey(inbound: DnsPacket.Inbound): String = buildString(48) {
+        inbound.sourceIp.forEach { append("%02x".format(it)) }
+        append(':').append(inbound.sourcePort).append('>')
+        inbound.destIp.forEach { append("%02x".format(it)) }
+        append(':').append(inbound.destPort)
+    }
+
+    private suspend fun processDnsQuery(dnsPayload: ByteArray, tcp: Boolean): ByteArray? {
         if (dnsPayload.size < 12) return null
 
         val domain = extractDomainName(dnsPayload)
@@ -601,7 +777,7 @@ class FirewallVpnService : VpnService() {
 
         // Forward to upstream DNS
         Log.d(TAG, "Forwarding: $domain")
-        return forwardToUpstream(dnsPayload)
+        return forwardToUpstream(dnsPayload, tcp)
     }
 
     private fun extractDomainName(dnsPayload: ByteArray): String? {
@@ -695,14 +871,16 @@ class FirewallVpnService : VpnService() {
         return response
     }
 
-    private fun forwardToUpstream(query: ByteArray): ByteArray? {
+    private fun forwardToUpstream(query: ByteArray, tcp: Boolean): ByteArray? {
         // A device DNS list usually holds one working server and one that never
         // answers (unroutable IPv6, stale DHCP entry). Trying only the first one —
         // as this did before — meant every query timed out and nothing resolved.
         // Walk the candidates and remember the one that answered.
         val candidates = upstreamOrder
         for (candidate in candidates) {
-            val response = queryUpstream(query, candidate) ?: continue
+            val response = (
+                if (tcp) queryUpstreamTcp(query, candidate) else queryUpstream(query, candidate)
+                ) ?: continue
             if (candidates.first() != candidate) {
                 upstreamOrder = UpstreamDns.promote(candidates, candidate)
                 Log.d(TAG, "Upstream DNS now: $upstreamOrder")
@@ -711,6 +889,50 @@ class FirewallVpnService : VpnService() {
         }
         Log.e(TAG, "No upstream DNS answered, tried $candidates")
         return null
+    }
+
+    /**
+     * DNS over TCP upstream, where each message carries a two-byte length prefix in
+     * both directions. Used for the client's own TCP queries so a truncated UDP
+     * answer can be retried over TCP without the tunnel dropping it.
+     */
+    private fun queryUpstreamTcp(query: ByteArray, upstream: InetAddress): ByteArray? {
+        var socket: Socket? = null
+        return try {
+            socket = Socket()
+            protect(socket) // CRITICAL: Prevent routing loop
+            socket.connect(InetSocketAddress(upstream, DNS_PORT), UPSTREAM_TIMEOUT_MS)
+            socket.soTimeout = UPSTREAM_TIMEOUT_MS
+
+            val output = socket.getOutputStream()
+            output.write(DnsPacket.frameDns(query))
+            output.flush()
+
+            val input = socket.getInputStream()
+            val prefix = readFully(input, 2) ?: return null
+            val length = ((prefix[0].toInt() and 0xFF) shl 8) or (prefix[1].toInt() and 0xFF)
+            // Anything shorter than a DNS header is not an answer.
+            if (length < 12) return null
+            readFully(input, length)
+        } catch (e: Exception) {
+            Log.w(TAG, "Upstream $upstream did not answer over TCP: ${e.message}")
+            null
+        } finally {
+            runCatching { socket?.close() }
+                .onFailure { Log.d(TAG, "Could not close the upstream TCP socket", it) }
+        }
+    }
+
+    /** Reads exactly [count] bytes, or null when the peer closes first. */
+    private fun readFully(input: InputStream, count: Int): ByteArray? {
+        val buffer = ByteArray(count)
+        var read = 0
+        while (read < count) {
+            val n = input.read(buffer, read, count - read)
+            if (n < 0) return null
+            read += n
+        }
+        return buffer
     }
 
     private fun queryUpstream(query: ByteArray, upstream: InetAddress): ByteArray? {
@@ -738,66 +960,20 @@ class FirewallVpnService : VpnService() {
         }
     }
 
-    private fun buildUdpResponsePacket(
-        sourceIp: ByteArray,
-        destIp: ByteArray,
-        sourcePort: Int,
-        destPort: Int,
-        payload: ByteArray
-    ): ByteArray {
-        val ipHeaderLen = 20
-        val udpHeaderLen = 8
-        val totalLen = ipHeaderLen + udpHeaderLen + payload.size
-
-        val packet = ByteBuffer.allocate(totalLen)
-
-        // IP Header
-        packet.put(0x45.toByte())           // Version 4, IHL 5
-        packet.put(0x00.toByte())           // DSCP/ECN
-        packet.putShort(totalLen.toShort()) // Total length
-        packet.putShort(0x0000.toShort())   // ID
-        packet.putShort(0x4000.toShort())   // Flags (DF)
-        packet.put(64.toByte())             // TTL
-        packet.put(17.toByte())             // Protocol (UDP)
-        packet.putShort(0)                  // Checksum placeholder
-        packet.put(sourceIp)                // Source IP
-        packet.put(destIp)                  // Dest IP
-
-        // UDP Header
-        packet.putShort(sourcePort.toShort())
-        packet.putShort(destPort.toShort())
-        packet.putShort((udpHeaderLen + payload.size).toShort())
-        packet.putShort(0) // UDP checksum optional
-
-        // Payload
-        packet.put(payload)
-
-        val data = packet.array()
-
-        // Calculate IP checksum
-        var sum = 0
-        for (i in 0 until ipHeaderLen step 2) {
-            val word = ((data[i].toInt() and 0xFF) shl 8) or (data[i + 1].toInt() and 0xFF)
-            sum += word
-        }
-        while ((sum shr 16) != 0) {
-            sum = (sum and 0xFFFF) + (sum shr 16)
-        }
-        val checksum = sum.inv() and 0xFFFF
-        data[10] = (checksum shr 8).toByte()
-        data[11] = (checksum and 0xFF).toByte()
-
-        return data
+    private suspend fun writePacket(outputStream: FileOutputStream, packet: ByteArray) {
+        withContext(Dispatchers.IO) { writePacketNow(outputStream, packet) }
     }
 
-    private suspend fun writePacket(outputStream: FileOutputStream, packet: ByteArray) {
-        withContext(Dispatchers.IO) {
-            try {
-                outputStream.write(packet)
-                outputStream.flush()
-            } catch (e: Exception) {
-                Log.e(TAG, "Error writing packet", e)
-            }
+    /**
+     * Blocking write, for the read loop: a TCP handshake answered from a coroutine
+     * would reach the wire after the client had already given up on it.
+     */
+    private fun writePacketNow(outputStream: FileOutputStream, packet: ByteArray) {
+        try {
+            outputStream.write(packet)
+            outputStream.flush()
+        } catch (e: Exception) {
+            Log.e(TAG, "Error writing packet", e)
         }
     }
 
@@ -849,6 +1025,7 @@ class FirewallVpnService : VpnService() {
         Log.d(TAG, "Stopping VPN (conflict=$conflict)")
         isRunning = false
         unregisterNetworkCallback()
+        tcpFlows.clear()
         // Use runBlocking to ensure DataStore writes complete before stopping
         // service. A failed write must not skip the warning or the tunnel cleanup:
         // onRevoke runs on the main thread and must not throw into the framework.

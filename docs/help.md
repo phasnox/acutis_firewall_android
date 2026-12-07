@@ -19,7 +19,7 @@ forgotten PIN.
 - **[How to block YouTube on Android](block-youtube-android.html)** Block the app and
   youtube.com, or allow them only at set times, without root or a Google account.
 - **[DNS filtering for parental control on Android](dns-filtering-android.html)** Why DNS
-  filtering covers every app, and how a local filter differs from a filtering resolver.
+  filtering covers most apps, and how a local filter differs from a filtering resolver.
 - **[A free Google Family Link alternative for Android](family-link-alternative.html)**
   What Family Link does well, where it does not fit, and what an on-device filter does
   instead.

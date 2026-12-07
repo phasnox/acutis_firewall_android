@@ -180,6 +180,13 @@ fun SettingsScreen(
             }
 
             item {
+                SettingsNote(
+                    title = stringResource(R.string.filtering_limits_title),
+                    body = stringResource(R.string.filtering_limits_body)
+                )
+            }
+
+            item {
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
             }
 
@@ -475,6 +482,22 @@ private fun SettingsSection(title: String) {
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
     )
+}
+
+/** Plain explanatory text, for the limits a parent should know before trusting the filter. */
+@Composable
+private fun SettingsNote(title: String, body: String) {
+    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodyLarge
+        )
+        Text(
+            text = body,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
 }
 
 @Composable

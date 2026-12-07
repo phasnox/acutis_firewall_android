@@ -185,8 +185,8 @@ prefer a YouTube link.
 ### VPN explanation
 
 > The VPN is a local DNS filter, not a proxy. No traffic is routed to a server
-> operated by the developer. Android's VpnService is the only way to filter DNS for
-> all apps on an unrooted device.
+> operated by the developer. Android's VpnService is the only way to filter DNS
+> across apps on an unrooted device.
 
 ## 5. Upload and rollout
 

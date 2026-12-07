@@ -26,7 +26,7 @@ Every guide is on the site, [acutis.castillo.sh/help](https://acutis.castillo.sh
 
 - [How to block adult content on Android](https://acutis.castillo.sh/block-adult-content-android.html) — three methods, what each one misses, five-minute setup.
 - [How to block YouTube on Android](https://acutis.castillo.sh/block-youtube-android.html) — the app and youtube.com, or only at set times.
-- [DNS filtering for parental control on Android](https://acutis.castillo.sh/dns-filtering-android.html) — why it covers every app, and how it differs from a filtering resolver.
+- [DNS filtering for parental control on Android](https://acutis.castillo.sh/dns-filtering-android.html) — why it covers most apps, and how it differs from a filtering resolver.
 - [A free Google Family Link alternative for Android](https://acutis.castillo.sh/family-link-alternative.html) — what Family Link does well and where an on-device filter fits.
 - [Uninstall protection](https://acutis.castillo.sh/uninstall-protection.html) — what Android really allows, and what a determined child can still do.
 - [Forgot your PIN?](https://acutis.castillo.sh/forgot-pin.html) — how to get back in on each setup.
@@ -36,7 +36,7 @@ Every guide is on the site, [acutis.castillo.sh/help](https://acutis.castillo.sh
 ### Content Blocking
 - **VPN-based DNS filtering** - Intercepts DNS queries locally to block dangerous domains
 - **No external server required** - All filtering happens on-device for privacy
-- **Works across all apps** - Not limited to browsers
+- **Works across apps that use the phone's DNS** - Not limited to browsers; apps with their own encrypted resolver can bypass it
 
 ### Pre-built Blocklists
 - **Adult content** - Blocks pornographic and explicit material

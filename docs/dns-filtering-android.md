@@ -1,7 +1,7 @@
 ---
 layout: doc
 title: "DNS Filtering on Android: Parental Control Without Root"
-description: How DNS filtering blocks adult and dangerous sites in every app, how Private DNS providers differ from a local filter, and which one to use on a child's phone.
+description: How DNS filtering blocks adult and dangerous sites in the apps that use the phone's DNS, how Private DNS providers differ from a local filter, and which one to use on a child's phone.
 lang: en
 ref: dns-filtering-android
 date: 2026-11-16
@@ -10,10 +10,13 @@ date: 2026-11-16
 # DNS filtering for parental control on Android
 
 DNS filtering blocks a site by refusing to translate its name into an IP address, which
-means it works in every app on the phone, not only in the browser. It can be done on the
-device itself with Android's `VpnService` API — no root, no account, no upstream provider
-seeing the queries. The alternative is to point Android's Private DNS at a resolver that
-filters for you, which is less work to set up and hands your query log to that operator.
+means it works in every app that asks the phone to resolve a name — the browser, an
+in-app webview, most apps — not only in the browser. Apps that resolve names themselves,
+over an encrypted resolver or a hardcoded address, are the exception; the limits section
+below says exactly what that leaves out. It can be done on the device itself with
+Android's `VpnService` API — no root, no account, no upstream provider seeing the
+queries. The alternative is to point Android's Private DNS at a resolver that filters for
+you, which is less work to set up and hands your query log to that operator.
 
 ## What DNS filtering is
 
@@ -26,12 +29,14 @@ Because DNS is asked before every connection — by the browser, by an app's emb
 webview, by an ad SDK — filtering at that layer covers all of them at once. It is also
 cheap: one query per domain, not a per-packet inspection.
 
-## Why it covers every app
+## Why it covers most apps
 
 A browser extension filters one browser. An accessibility service can read what is on
 screen but needs the Accessibility permission, which Play policy restricts and parents
 should distrust in any app. A VPN-based DNS filter sits where the operating system asks
-for name resolution, so every app on the phone inherits it.
+for name resolution, so every app that uses the system resolver inherits it — and an app
+carrying its own resolver address is captured too, as long as that address is one of the
+public resolvers the filter routes into its tunnel.
 
 That is why this approach is the standard non-root option on Android. The cost is that
 filtering is domain-level: it cannot tell one page of a site from another, and it cannot
@@ -75,8 +80,19 @@ uses — so the router or carrier sees no more than before the app was installed
 - **The app sees a network error, not a block page.** Blocked domains answer NXDOMAIN,
   so the browser shows its own "site can't be reached" screen. There is no custom page and
   no per-site message.
-- **Traffic that never asks DNS.** Apps that hardcode an IP address, or use their own
-  encrypted resolver, are outside DNS filtering entirely.
+- **What Acutis does capture.** The resolver Android hands to apps, plus the well-known
+  public resolvers — Google, Cloudflare, Quad9 and OpenDNS, over IPv4 and IPv6 — on port
+  53, over UDP and TCP. An app that hardcodes one of those addresses for plain DNS is
+  filtered, and encrypted DNS to those same addresses fails instead of slipping past: the
+  tunnel routes the address and drops everything on it that is not port 53.
+- **Traffic that never asks DNS.** Apps that hardcode an IP address, or resolve through
+  their own encrypted resolver on some other endpoint, are outside DNS filtering
+  entirely. Social media apps often do one or the other, which is why a blocked social
+  network can keep working in its own app while the same site is blocked in the browser.
+- **Your network's own resolvers are not routed.** They are usually the router, and a
+  DNS-only tunnel drops every other port it routes, so capturing them would break the
+  router's own pages and captive portals. An app resolving through the router's address
+  is not filtered.
 
 ## How to check that it works
 

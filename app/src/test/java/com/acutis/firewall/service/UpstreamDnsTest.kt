@@ -41,12 +41,11 @@ class UpstreamDnsTest {
     }
 
     @Test
-    fun `intercepted and loopback addresses are never upstreams`() {
+    fun `loopback and wildcard addresses are never upstreams`() {
         val candidates = UpstreamDns.candidates(
             systemServers = listOf(
-                InetAddress.getByName("8.8.8.8"),
-                InetAddress.getByName("8.8.4.4"),
                 InetAddress.getByName("127.0.0.1"),
+                InetAddress.getByName("0.0.0.0"),
                 InetAddress.getByName("192.168.1.1"),
             ),
             override = null,
@@ -56,10 +55,29 @@ class UpstreamDnsTest {
         assertThat(candidates).containsExactly(InetAddress.getByName("192.168.1.1"))
     }
 
+    /**
+     * The tunnel routes these addresses into itself, but the forwarding socket is
+     * protect()ed and leaves on the real network. Excluding them — the old
+     * behaviour — stranded every network whose only resolver was a public one.
+     */
+    @Test
+    fun `an intercepted resolver stays a usable upstream`() {
+        val candidates = UpstreamDns.candidates(
+            systemServers = listOf(InetAddress.getByName("8.8.8.8")),
+            override = null,
+            fallback = fallback,
+        )
+
+        assertThat(candidates).containsExactly(InetAddress.getByName("8.8.8.8"))
+    }
+
     @Test
     fun `no usable system server falls back to the public resolver`() {
         val candidates = UpstreamDns.candidates(
-            systemServers = listOf(InetAddress.getByName("8.8.8.8")),
+            systemServers = listOf(
+                InetAddress.getByName("127.0.0.1"),
+                InetAddress.getByName("0.0.0.0"),
+            ),
             override = null,
             fallback = fallback,
         )

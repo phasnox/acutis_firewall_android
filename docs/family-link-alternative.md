@@ -61,7 +61,7 @@ Acutis Firewall runs a local VPN that filters DNS, and it is free and MIT-licens
 | | Family Link | Acutis Firewall |
 |---|---|---|
 | Google account on the child's phone | Required | Not needed |
-| Blocks adult sites in every app | Partly, via Google services | Yes, at the DNS layer |
+| Blocks adult sites in apps | Partly, via Google services | Yes, at the DNS layer — except apps with their own resolver |
 | Blocks a specific app | Yes | Only by blocking its domains |
 | Whole-device screen time | Yes | No — per-domain only |
 | Per-domain rules and wildcards | No | Yes |
