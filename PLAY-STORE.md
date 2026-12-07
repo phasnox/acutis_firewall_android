@@ -14,9 +14,9 @@ credentials are provided.
 | Version code | `10013` |
 | Min SDK | 29 (Android 10) |
 | Target SDK | 36 (Android 16) — required for new apps since 31 Aug 2026 |
-| Artifact | `app/build/outputs/bundle/release/app-release.aab`; CI publishes the signed `v1.0.13` assets on the GitHub release and uploads the AAB to the internal testing track. Copy the AAB to `play-store/acutis-firewall-1.0.13-signed.aab` if keeping a local copy. |
+| Artifact | `app/build/outputs/bundle/release/app-release.aab`; CI publishes the signed `v1.0.14` assets on the GitHub release and uploads the AAB to the internal testing track. Copy the AAB to `play-store/acutis-firewall-1.0.14-signed.aab` if keeping a local copy. |
 
-Play accepts only the AAB, never an APK. Never reuse a version code: build `10014`
+Play accepts only the AAB, never an APK. Never reuse a version code: build `10015`
 for the next upload even if only the listing text changes.
 
 Live tracks (16 Nov 2026): production had been serving `10009 (1.0.9)`.
@@ -24,7 +24,8 @@ Live tracks (16 Nov 2026): production had been serving `10009 (1.0.9)`.
 two defects found on a clean install (section 7). `10013` fixes the two production
 crash clusters Android vitals reported on `10009` plus the boot-restore state bugs
 (section 8); CI published it and production now runs `10013 (1.0.13)` at 100%,
-replacing the 20% `10012` rollout.
+replacing the 20% `10012` rollout. `10014 (1.0.14)` went to internal testing on
+7 Dec 2026 and is not promoted yet.
 
 ## 2. Release automation
 
@@ -38,6 +39,8 @@ Pushing a `v*` tag runs `.github/workflows/release.yml`:
    from `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`, using the
    `PLAY_CONFIG_JSON` secret (a Play Console service account with *Release to
    testing tracks* on this app). The step is skipped when the secret is absent.
+   The release notes come from `changelogs/<versionCode>.txt` at the tagged commit:
+   write that file before tagging, or the upload carries no notes (as with `10014`).
 
 Promotion to production stays manual: use *Promote release* on the internal track
 in the Console, or the Publisher API. Nothing in CI can publish to production.
