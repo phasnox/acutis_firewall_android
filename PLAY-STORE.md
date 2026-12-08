@@ -19,13 +19,13 @@ credentials are provided.
 Play accepts only the AAB, never an APK. Never reuse a version code: build `10015`
 for the next upload even if only the listing text changes.
 
-Live tracks (16 Nov 2026): production had been serving `10009 (1.0.9)`.
+Live tracks (8 Dec 2026): production had been serving `10009 (1.0.9)`.
 `10011 (1.0.11)` went to internal testing and was superseded by `10012`, which fixes
 two defects found on a clean install (section 7). `10013` fixes the two production
 crash clusters Android vitals reported on `10009` plus the boot-restore state bugs
-(section 8); CI published it and production now runs `10013 (1.0.13)` at 100%,
+(section 8); CI published it and production served `10013 (1.0.13)` at 100%,
 replacing the 20% `10012` rollout. `10014 (1.0.14)` went to internal testing on
-7 Dec 2026 and is not promoted yet.
+7 Dec 2026 and was promoted to production at 100% on 8 Dec 2026.
 
 ## 2. Release automation
 
@@ -40,10 +40,15 @@ Pushing a `v*` tag runs `.github/workflows/release.yml`:
    `PLAY_CONFIG_JSON` secret (a Play Console service account with *Release to
    testing tracks* on this app). The step is skipped when the secret is absent.
    The release notes come from `changelogs/<versionCode>.txt` at the tagged commit:
-   write that file before tagging, or the upload carries no notes (as with `10014`).
+   write that file before tagging, or the upload carries no notes (the `10014`
+   internal upload had none; `10014.txt` was added after the tag).
 
-Promotion to production stays manual: use *Promote release* on the internal track
-in the Console, or the Publisher API. Nothing in CI can publish to production.
+Promotion to production is a deliberate manual step, not part of the tag push. Run
+the **Promote to Production** workflow (`.github/workflows/promote-production.yml`,
+`workflow_dispatch` with the version code) or use *Promote release* in the Console.
+The workflow runs `scripts/promote_play.py`, which moves that version code from the
+internal track to production as a completed (100%) release with the notes from
+`changelogs/<versionCode>.txt`; the same service account can publish to production.
 
 The service account is `play-publisher@black-seer-492520-s6.iam.gserviceaccount.com`.
 It already had access to the ChampSheep app; the Acutis app was added on 16 Nov 2026
