@@ -1,0 +1,31 @@
+name: Promote to Production
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: Version code on the internal testing track to promote
+        required: true
+        type: string
+
+jobs:
+  promote:
+    name: Promote internal release to production
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Play API client
+        run: pip install --quiet google-auth requests
+
+      - name: Promote release
+        env:
+          PLAY_CONFIG_JSON: ${{ secrets.PLAY_CONFIG_JSON }}
+        run: python3 scripts/promote_play.py "${{ inputs.version_code }}"

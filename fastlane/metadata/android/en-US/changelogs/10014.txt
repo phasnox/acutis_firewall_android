@@ -1,0 +1,3 @@
+• Apps that resolve over TCP or use a hardcoded public resolver are now filtered, so social media apps are blocked more reliably
+• DNS filtering now covers IPv6 lookups
+• Settings explains what is and isn't covered: apps with their own encrypted resolver or hardcoded IPs stay unfiltered
