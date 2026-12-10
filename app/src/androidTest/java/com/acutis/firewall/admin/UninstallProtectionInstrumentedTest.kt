@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.SystemClock
 import android.util.Log
 import androidx.test.core.app.ActivityScenario
@@ -83,6 +84,12 @@ class UninstallProtectionInstrumentedTest {
             settings.setUninstallProtectionEnabled(false)
         }
 
+        // MainActivity asks for POST_NOTIFICATIONS on first launch (Android 13+). That
+        // system dialog covers whatever the test is waiting to see on screen, so grant it
+        // up front, before any test launches the app.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            shell("pm grant --user 0 ${context.packageName} android.permission.POST_NOTIFICATIONS")
+        }
         shell("dpm set-active-admin --user 0 $adminArg")
         // If the emulator image will not grant shell MANAGE_DEVICE_ADMINS there is
         // nothing to test; skip loudly rather than report a false failure.
