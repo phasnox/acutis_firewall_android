@@ -1,0 +1,3 @@
+• Apps that stop working behind a VPN now bypass it automatically: wireless Android Auto and Google Home are excluded by default
+• Settings has a PIN-protected list to exclude other apps, and changes apply right away
+• Excluded apps are not filtered, so never add a browser
