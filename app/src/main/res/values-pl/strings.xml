@@ -5,6 +5,10 @@
     <string name="vpn_notification_text">Chroni Twoje urządzenie przed szkodliwymi treściami</string>
     <string name="vpn_channel_name">Status zapory sieciowej</string>
     <string name="vpn_channel_description">Pokazuje, kiedy zapora sieciowa jest aktywna</string>
+
+    <!-- VPN conflict -->
+    <string name="vpn_conflict_title">Inna sieć VPN jest aktywna</string>
+    <string name="vpn_conflict_message">Inna aplikacja VPN korzysta z połączenia VPN, więc Acutis Firewall nie może filtrować ruchu. Wyłącz drugą sieć VPN, a następnie ponownie włącz Acutis Firewall.</string>
     <string name="enable_firewall">Włącz zaporę sieciową</string>
     <string name="disable_firewall">Wyłącz zaporę sieciową</string>
     <string name="firewall_enabled">Zapora sieciowa jest włączona</string>
@@ -22,7 +26,6 @@
     <string name="pin_mismatch">Kody PIN nie są zgodne</string>
     <string name="incorrect_pin">Nieprawidłowy kod PIN</string>
     <string name="forgot_pin">Nie pamiętasz kodu PIN?</string>
-    <string name="forgot_pin_url" translatable="false">https://acutis.castillo.sh/forgot-pin</string>
     <string name="pin_set_success">Kod PIN został pomyślnie ustawiony</string>
     <string name="enable_pin">Włącz ochronę kodem PIN</string>
     <string name="change_pin">Zmień kod PIN</string>
@@ -64,13 +67,11 @@
     <!-- Donation -->
     <string name="support_title">Wesprzyj projekt</string>
     <string name="support_description">Acutis Firewall jest bezpłatny, nie zawiera reklam ani skryptów śledzących. Jeśli pomaga Twojej rodzinie, możesz wesprzeć jego rozwój za pomocą Bitcoina.</string>
-    <string name="bitcoin_address" translatable="false">bc1q408lpl7etcfwdvuxh84wvcwc6gvzwdktu2quce</string>
     <string name="copy_address">Kopiuj adres</string>
     <string name="address_copied">Adres został skopiowany do schowka</string>
     <string name="open_in_wallet">Otwórz w portfelu</string>
     <string name="no_bitcoin_wallet">Brak zainstalowanej aplikacji portfela Bitcoin. Adres został skopiowany do schowka.</string>
     <string name="donation_instructions">Instrukcje dotyczące darowizn</string>
-    <string name="donate_url" translatable="false">https://acutis.castillo.sh/donate</string>
 
     <!-- DNS server -->
     <string name="network">Sieć</string>
@@ -79,4 +80,8 @@
     <string name="dns_server_dialog_title">Niestandardowy serwer DNS</string>
     <string name="dns_server_hint">IPv4 lub IPv6. Pozostaw puste, aby używać automatycznego DNS.</string>
     <string name="dns_server_invalid">Wprowadź prawidłowy adres IPv4 lub IPv6</string>
+
+    <!-- What the filter can and cannot reach -->
+    <string name="filtering_limits_title">Zakres filtrowania</string>
+    <string name="filtering_limits_body">Acutis filtruje zapytania DNS wysyłane do domyślnego serwera DNS telefonu oraz do dobrze znanych publicznych serwerów DNS. Aplikacja, która używa własnego szyfrowanego serwera DNS (DNS over HTTPS lub TLS) lub łączy się z wpisanym na stałe adresem IP, nie jest filtrowana. Wyłącz prywatną sieć DNS w Androidzie i bezpieczny DNS w Chrome, aby przeglądarki pozostały objęte filtrowaniem.</string>
 </resources>
