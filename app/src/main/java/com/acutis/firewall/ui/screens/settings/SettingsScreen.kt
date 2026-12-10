@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -19,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
@@ -114,6 +116,16 @@ fun SettingsScreen(
         )
     }
 
+    if (uiState.showExcludedAppsDialog) {
+        ExcludedAppsDialog(
+            excluded = uiState.excludedApps,
+            addable = uiState.addableApps,
+            onAdd = viewModel::onAddExcludedApp,
+            onRemove = viewModel::onRemoveExcludedApp,
+            onDismiss = viewModel::dismissExcludedAppsDialog
+        )
+    }
+
     if (uiState.lastDownloadResult != null) {
         AlertDialog(
             onDismissRequest = viewModel::clearDownloadResult,
@@ -176,6 +188,19 @@ fun SettingsScreen(
                     title = stringResource(R.string.dns_server),
                     description = uiState.customDnsServer ?: stringResource(R.string.dns_server_automatic),
                     onClick = viewModel::onDnsServerClick
+                )
+            }
+
+            item {
+                SettingsClickableItem(
+                    icon = Icons.Default.Apps,
+                    title = stringResource(R.string.excluded_apps),
+                    description = pluralStringResource(
+                        R.plurals.excluded_apps_summary,
+                        uiState.excludedApps.size,
+                        uiState.excludedApps.size
+                    ),
+                    onClick = viewModel::onExcludedAppsClick
                 )
             }
 
@@ -623,6 +648,114 @@ private fun SettingsDownloadItem(
                 imageVector = Icons.Default.Download,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary
+            )
+        }
+    }
+}
+
+@Composable
+private fun ExcludedAppsDialog(
+    excluded: List<ExcludedApp>,
+    addable: List<ExcludedApp>,
+    onAdd: (String) -> Unit,
+    onRemove: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.excluded_apps)) },
+        text = {
+            Column {
+                Text(
+                    text = stringResource(R.string.excluded_apps_warning),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                LazyColumn(modifier = Modifier.heightIn(max = 360.dp)) {
+                    items(excluded, key = { it.packageName }) { app ->
+                        val onRemoveClick: (() -> Unit)? =
+                            if (app.builtIn) null else ({ onRemove(app.packageName) })
+                        ExcludedAppRow(
+                            app = app,
+                            trailingIcon = if (app.builtIn) Icons.Default.Lock else Icons.Default.Close,
+                            trailingDescription = if (app.builtIn) {
+                                null
+                            } else {
+                                stringResource(R.string.excluded_apps_remove_item)
+                            },
+                            onTrailingClick = onRemoveClick
+                        )
+                    }
+
+                    if (addable.isNotEmpty()) {
+                        item {
+                            Text(
+                                text = stringResource(R.string.excluded_apps_add),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(vertical = 8.dp)
+                            )
+                        }
+
+                        items(addable, key = { it.packageName }) { app ->
+                            ExcludedAppRow(
+                                app = app,
+                                trailingIcon = Icons.Default.Add,
+                                trailingDescription = stringResource(R.string.excluded_apps_add_item),
+                                onTrailingClick = { onAdd(app.packageName) }
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.dismiss))
+            }
+        }
+    )
+}
+
+@Composable
+private fun ExcludedAppRow(
+    app: ExcludedApp,
+    trailingIcon: ImageVector,
+    trailingDescription: String?,
+    onTrailingClick: (() -> Unit)?
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = app.label,
+                style = MaterialTheme.typography.bodyLarge
+            )
+            Text(
+                text = if (app.builtIn) {
+                    stringResource(R.string.excluded_apps_always)
+                } else {
+                    app.packageName
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        if (onTrailingClick != null) {
+            IconButton(onClick = onTrailingClick) {
+                Icon(imageVector = trailingIcon, contentDescription = trailingDescription)
+            }
+        } else {
+            Icon(
+                imageVector = trailingIcon,
+                contentDescription = trailingDescription,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp)
             )
         }
     }

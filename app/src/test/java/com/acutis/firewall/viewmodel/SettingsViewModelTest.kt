@@ -1,6 +1,8 @@
 package com.acutis.firewall.viewmodel
 
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import app.cash.turbine.test
 import com.acutis.firewall.blocklist.BlocklistDownloader
 import com.acutis.firewall.data.db.entities.BlockCategory
@@ -34,6 +36,13 @@ class SettingsViewModelTest {
         Dispatchers.setMain(testDispatcher)
 
         context = mockk(relaxed = true)
+        val packageManager = mockk<PackageManager>(relaxed = true)
+        every { context.packageManager } returns packageManager
+        // Nothing installed: the exclusion picker lists nothing and the built-in
+        // exclusions resolve to nothing.
+        every { packageManager.queryIntentActivities(any<Intent>(), any<Int>()) } returns emptyList()
+        every { packageManager.getApplicationInfo(any<String>(), any<Int>()) } throws
+            PackageManager.NameNotFoundException()
         settingsDataStore = mockk(relaxed = true)
         blocklistDownloader = mockk(relaxed = true)
         uninstallProtection = mockk(relaxed = true)
@@ -42,6 +51,7 @@ class SettingsViewModelTest {
         every { settingsDataStore.pinEnabled } returns flowOf(false)
         every { settingsDataStore.autoStartEnabled } returns flowOf(true)
         every { settingsDataStore.customDnsServer } returns flowOf(null)
+        every { settingsDataStore.excludedApps } returns flowOf(emptySet())
         every { settingsDataStore.hasPin() } returns false
     }
 

@@ -74,6 +74,7 @@ class FirewallVpnService : VpnService() {
         const val ACTION_STOP = "com.acutis.firewall.STOP_VPN"
         const val ACTION_REFRESH_BLOCKLIST = "com.acutis.firewall.REFRESH_BLOCKLIST"
         const val ACTION_REFRESH_DNS = "com.acutis.firewall.REFRESH_DNS"
+        const val ACTION_REFRESH_EXCLUSIONS = "com.acutis.firewall.REFRESH_EXCLUSIONS"
 
         /**
          * Set only by the in-app path that has already verified the PIN. Absent on
@@ -203,6 +204,7 @@ class FirewallVpnService : VpnService() {
             )
             ACTION_REFRESH_BLOCKLIST -> refreshBlocklist()
             ACTION_REFRESH_DNS -> refreshDns()
+            ACTION_REFRESH_EXCLUSIONS -> rebuildTunnel()
             null -> {
                 // Service was restarted by the system, check if we should be running.
                 if (!enterForeground()) {
@@ -369,6 +371,22 @@ class FirewallVpnService : VpnService() {
 
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                         builder.setMetered(false)
+                    }
+
+                    // Apps that refuse to run behind any tunnel are denied access to
+                    // this one. Only establish() applies the list, which is why a
+                    // change in Settings rebuilds the tunnel. An excluded app's DNS is
+                    // no longer filtered; see VpnAppExclusions.
+                    val exclusions = VpnAppExclusions.BUILT_IN.map { it.packageName } +
+                        settingsDataStore.excludedApps.first()
+                    exclusions.distinct().forEach { name ->
+                        // The API documents NameNotFoundException for a package that
+                        // is not installed; Android 16 took a missing package without
+                        // throwing. Either way a throw here must not fail the whole
+                        // start, so it is contained.
+                        runCatching { builder.addDisallowedApplication(name) }
+                            .onSuccess { Log.d(TAG, "Excluded from tunnel: $name") }
+                            .onFailure { Log.d(TAG, "Not excluding $name: ${it.message}") }
                     }
 
                     // The setup above suspends (database, DataStore), so a stop can
@@ -979,6 +997,46 @@ class FirewallVpnService : VpnService() {
 
     private fun stopVpn() {
         tearDown(conflict = false)
+    }
+
+    /**
+     * Ends the current tunnel and starts a fresh one, so a changed exclusion list
+     * takes effect. Done in place rather than as a stop and start from outside:
+     * [finishTeardown] calls stopSelf(), and the platform then destroys the service -
+     * and the tunnel the following start just established - while it settles.
+     *
+     * The service stays in the foreground throughout, and no "disabled" state is
+     * recorded: protection is off only for the moment between the two tunnels.
+     */
+    private fun rebuildTunnel() {
+        if (!enterForeground()) {
+            stopSelf()
+            return
+        }
+        if (!gate.stop { tunnel -> finishRebuildTeardown(tunnel) }) {
+            Log.d(TAG, "No tunnel to end before the rebuild")
+        }
+        val attempt = gate.begin()
+        if (attempt == null) {
+            Log.d(TAG, "Rebuild ignored, a start is already in progress")
+            return
+        }
+        startVpn(attempt, retryOnEstablishFailure = false, automatic = false)
+    }
+
+    /**
+     * The rebuild's teardown. Unlike [finishTeardown] it keeps the service alive and
+     * the ongoing notification up, and records nothing: a rebuild is not a stop.
+     * Runs under the gate's lock, so the packet loop of the tunnel it closes cannot
+     * tear down the one that replaces it.
+     */
+    private fun finishRebuildTeardown(tunnel: ParcelFileDescriptor?) {
+        Log.d(TAG, "Rebuilding tunnel")
+        isRunning = false
+        unregisterNetworkCallback()
+        tcpFlows.clear()
+        runCatching { tunnel?.close() }
+            .onFailure { Log.w(TAG, "Could not close the tunnel being rebuilt", it) }
     }
 
     /**

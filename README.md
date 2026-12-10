@@ -37,6 +37,7 @@ Every guide is on the site, [acutis.castillo.sh/help](https://acutis.castillo.sh
 - **VPN-based DNS filtering** - Intercepts DNS queries locally to block dangerous domains
 - **No external server required** - All filtering happens on-device for privacy
 - **Works across apps that use the phone's DNS** - Not limited to browsers; apps with their own encrypted resolver can bypass it
+- **Per-app VPN exclusions** - Apps that break behind any VPN (wireless Android Auto, Google Home) bypass the tunnel automatically; Settings has a PIN-gated picker to add more. Excluded apps are not filtered
 
 ### Pre-built Blocklists
 - **Adult content** - Blocks pornographic and explicit material

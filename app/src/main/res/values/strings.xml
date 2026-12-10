@@ -84,6 +84,18 @@
     <string name="dns_server_hint">IPv4 or IPv6. Leave blank to use automatic DNS.</string>
     <string name="dns_server_invalid">Enter a valid IPv4 or IPv6 address</string>
 
+    <!-- Apps kept out of the VPN -->
+    <string name="excluded_apps">Excluded apps</string>
+    <plurals name="excluded_apps_summary">
+        <item quantity="one">%1$d app bypasses the VPN</item>
+        <item quantity="other">%1$d apps bypass the VPN</item>
+    </plurals>
+    <string name="excluded_apps_warning">Excluded apps connect outside the VPN, so their DNS lookups are not filtered and time rules do not apply to them. Only exclude apps that stop working while the firewall is on, such as wireless Android Auto. Never exclude a browser.</string>
+    <string name="excluded_apps_always">Always excluded</string>
+    <string name="excluded_apps_add">Add an app</string>
+    <string name="excluded_apps_add_item">Add</string>
+    <string name="excluded_apps_remove_item">Remove</string>
+
     <!-- What the filter can and cannot reach -->
     <string name="filtering_limits_title">What filtering covers</string>
     <string name="filtering_limits_body">Acutis filters DNS lookups sent to the phone\'s resolver and to well-known public ones. An app that uses its own encrypted resolver (DNS over HTTPS or TLS) or connects to a hardcoded IP address is not filtered. Turn off Android\'s Private DNS and Chrome\'s secure DNS to keep browsers covered.</string>

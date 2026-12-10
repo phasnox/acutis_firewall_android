@@ -2,6 +2,7 @@ package com.acutis.firewall.ui.screens.settings
 
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.acutis.firewall.admin.UninstallProtectionManager
@@ -9,8 +10,10 @@ import com.acutis.firewall.blocklist.BlocklistDownloader
 import com.acutis.firewall.data.db.entities.BlockCategory
 import com.acutis.firewall.data.preferences.SettingsDataStore
 import com.acutis.firewall.service.FirewallVpnService
+import com.acutis.firewall.service.VpnAppExclusions
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -31,13 +34,24 @@ data class SettingsUiState(
     val uninstallProtectionError: Boolean = false,
     val isDownloading: Boolean = false,
     val downloadProgress: String = "",
-    val lastDownloadResult: String? = null
+    val lastDownloadResult: String? = null,
+    val excludedApps: List<ExcludedApp> = emptyList(),
+    val addableApps: List<ExcludedApp> = emptyList(),
+    val showExcludedAppsDialog: Boolean = false
+)
+
+/** One row of the exclusion picker. [builtIn] rows cannot be removed. */
+data class ExcludedApp(
+    val packageName: String,
+    val label: String,
+    val builtIn: Boolean
 )
 
 enum class SettingsPendingAction {
     DISABLE_PIN,
     CHANGE_PIN,
-    DISABLE_UNINSTALL_PROTECTION
+    DISABLE_UNINSTALL_PROTECTION,
+    MANAGE_EXCLUDED_APPS
 }
 
 @HiltViewModel
@@ -47,6 +61,10 @@ class SettingsViewModel @Inject constructor(
     private val blocklistDownloader: BlocklistDownloader,
     private val uninstallProtection: UninstallProtectionManager
 ) : ViewModel() {
+
+    private companion object {
+        const val TAG = "SettingsViewModel"
+    }
 
     private val _uiState = MutableStateFlow(SettingsUiState())
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
@@ -69,6 +87,7 @@ class SettingsViewModel @Inject constructor(
             }
         }
         refreshUninstallProtectionState()
+        refreshExcludedApps()
     }
 
     /**
@@ -191,6 +210,9 @@ class SettingsViewModel @Inject constructor(
                 SettingsPendingAction.DISABLE_UNINSTALL_PROTECTION -> {
                     disableUninstallProtectionInternal()
                 }
+                SettingsPendingAction.MANAGE_EXCLUDED_APPS -> {
+                    openExcludedAppsDialog()
+                }
                 null -> {}
             }
             _uiState.value = _uiState.value.copy(pendingAction = null)
@@ -209,6 +231,109 @@ class SettingsViewModel @Inject constructor(
             pinError = false,
             pendingAction = null
         )
+    }
+
+    /**
+     * Excluding an app takes it out of filtering, so the picker is PIN-gated the same
+     * way turning the firewall off is: only when a PIN is set and enabled.
+     */
+    fun onExcludedAppsClick() {
+        if (_uiState.value.isPinEnabled && settingsDataStore.hasPin()) {
+            _uiState.value = _uiState.value.copy(
+                showPinVerifyDialog = true,
+                pendingAction = SettingsPendingAction.MANAGE_EXCLUDED_APPS
+            )
+        } else {
+            openExcludedAppsDialog()
+        }
+    }
+
+    fun dismissExcludedAppsDialog() {
+        _uiState.value = _uiState.value.copy(showExcludedAppsDialog = false)
+    }
+
+    fun onAddExcludedApp(packageName: String) {
+        updateExcludedApps { it + packageName }
+    }
+
+    fun onRemoveExcludedApp(packageName: String) {
+        updateExcludedApps { it - packageName }
+    }
+
+    private fun openExcludedAppsDialog() {
+        _uiState.value = _uiState.value.copy(showExcludedAppsDialog = true)
+        refreshExcludedApps()
+    }
+
+    private fun updateExcludedApps(change: (Set<String>) -> Set<String>) {
+        viewModelScope.launch {
+            settingsDataStore.setExcludedApps(change(settingsDataStore.excludedApps.first()))
+            refreshExcludedApps()
+            rebuildTunnelIfRunning()
+        }
+    }
+
+    /**
+     * The exclusion list is fixed when the tunnel is established, so a saved change
+     * only takes effect after a rebuild. With the firewall off the next start reads it.
+     */
+    private suspend fun rebuildTunnelIfRunning() {
+        if (!settingsDataStore.isFirewallEnabled()) return
+        val intent = Intent(context, FirewallVpnService::class.java).apply {
+            action = FirewallVpnService.ACTION_REFRESH_EXCLUSIONS
+        }
+        runCatching { context.startForegroundService(intent) }
+            .onFailure { Log.w(TAG, "Could not rebuild the tunnel for the new exclusion list", it) }
+    }
+
+    /**
+     * Rebuilds both picker lists from the package manager and the stored set. A stored
+     * package that is no longer installed stays listed under its package name so it
+     * can still be removed; the tunnel skips it on its own.
+     *
+     * The whole refresh runs on IO, never hopping back to Main: with many apps
+     * installed the queries take tens of milliseconds, and a StateFlow update is safe
+     * from any dispatcher.
+     */
+    private fun refreshExcludedApps() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val stored = settingsDataStore.excludedApps.first()
+            val builtIn = VpnAppExclusions.BUILT_IN.mapNotNull { app ->
+                installedLabel(app.packageName)
+                    ?.let { ExcludedApp(app.packageName, it, builtIn = true) }
+            }
+            val userApps = stored
+                .map { ExcludedApp(it, installedLabel(it) ?: it, builtIn = false) }
+                .sortedBy { it.label.lowercase() }
+            val builtInPackages = VpnAppExclusions.BUILT_IN.map { it.packageName }.toSet()
+            val addable = launchableApps()
+                .filterKeys { it != context.packageName && it !in builtInPackages && it !in stored }
+                .map { (packageName, label) -> ExcludedApp(packageName, label, builtIn = false) }
+                .sortedBy { it.label.lowercase() }
+            _uiState.value = _uiState.value.copy(
+                excludedApps = builtIn + userApps,
+                addableApps = addable
+            )
+        }
+    }
+
+    /** Label of an installed package, or null when it is not installed or not visible. */
+    private fun installedLabel(packageName: String): String? = runCatching {
+        val packageManager = context.packageManager
+        packageManager.getApplicationInfo(packageName, 0).loadLabel(packageManager).toString()
+    }.getOrNull()
+
+    private fun launchableApps(): Map<String, String> {
+        val packageManager = context.packageManager
+        val intent = Intent(Intent.ACTION_MAIN)
+        intent.addCategory(Intent.CATEGORY_LAUNCHER)
+        val resolved = runCatching { packageManager.queryIntentActivities(intent, 0) }
+            .getOrDefault(emptyList())
+        return resolved.associate { info ->
+            val packageName = info.activityInfo.packageName
+            packageName to runCatching { info.loadLabel(packageManager).toString() }
+                .getOrDefault(packageName)
+        }
     }
 
     fun onAutoStartToggle(enabled: Boolean) {
