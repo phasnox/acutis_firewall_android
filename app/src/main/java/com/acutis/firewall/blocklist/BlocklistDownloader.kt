@@ -30,10 +30,13 @@ class BlocklistDownloader @Inject constructor(
 
         // Malware/phishing blocklists. URLhaus retired its public hostfile download
         // (urlhaus.abuse.ch/downloads/hostfile/ now answers 410 Gone); this mirror is
-        // regenerated from the same feed.
+        // regenerated from the same feed. NetAPI publishes phishing and malware domains
+        // that are confirmed now, one per line (a domain leaves 48 hours after its last
+        // confirmation), CC BY 4.0: https://netapi.com/compromised-urls/
         val MALWARE_LISTS = listOf(
             "https://malware-filter.gitlab.io/malware-filter/urlhaus-filter-hosts.txt",
-            "https://raw.githubusercontent.com/StevenBlack/hosts/master/data/StevenBlack/hosts"
+            "https://raw.githubusercontent.com/StevenBlack/hosts/master/data/StevenBlack/hosts",
+            "https://netapi.com/api2/netapi-compromised-domains-short.txt"
         )
 
         // Gambling blocklists
