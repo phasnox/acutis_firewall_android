@@ -319,7 +319,7 @@ fun SettingsScreen(
 
             item {
                 Text(
-                    text = "Blocklist sources: StevenBlack/hosts, URLhaus",
+                    text = "Blocklist sources: StevenBlack/hosts, URLhaus, NetAPI (CC BY 4.0)",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp)

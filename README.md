@@ -41,7 +41,7 @@ Every guide is on the site, [acutis.castillo.sh/help](https://acutis.castillo.sh
 
 ### Pre-built Blocklists
 - **Adult content** - Blocks pornographic and explicit material
-- **Malware/Phishing** - Protects against known malicious domains
+- **Malware/Phishing** - Protects against known malicious domains (sources: URLhaus, StevenBlack/hosts and the [NetAPI compromised domains list](https://netapi.com/compromised-urls/), CC BY 4.0)
 - **Gambling** - Optional blocking of gambling sites
 - **Social Media** - Optional blocking of social media platforms
 
