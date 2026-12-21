@@ -96,6 +96,14 @@ de manipulación, así que [¿Olvidaste el PIN?](olvide-el-pin.md) explica qué 
 
 ## Modo Device Owner (avanzado, imposible de quitar de verdad)
 
+El modo Device Owner es **opcional**. No se puede activar desde Ajustes ni desde Play Store;
+solo se provisiona en un teléfono recién restablecido de fábrica y **sin cuentas añadidas**,
+con el comando `adb` de más abajo. La protección contra desinstalación sin Device Owner
+sigue siendo un administrador del dispositivo normal: no pide políticas de dispositivo
+adicionales (`<uses-policies />` está vacío) y se apoya solo en el estado de administrador
+activo para bloquear su propia desinstalación. El modo Device Owner tampoco necesita
+declarar políticas de dispositivo adicionales.
+
 Es la única configuración que no se puede deshacer desde Ajustes. Bloquea la desinstalación
 por completo, además del modo seguro y el restablecimiento de fábrica, y Android se niega a
 forzar la detención de la app o a borrar sus datos, incluso por `adb`.
@@ -108,13 +116,15 @@ de fábrica desde recovery**, porque la app también bloquea el restablecimiento
 Configúralo solo en un teléfono que estés dispuesto a restablecer, y guarda el PIN en un
 sitio seguro.
 
-Requiere un dispositivo recién restablecido de fábrica y **sin cuentas añadidas**:
+Provisionarlo requiere un dispositivo recién restablecido de fábrica y **sin cuentas
+añadidas**:
 
 ```bash
 adb shell dpm set-device-owner com.acutis.firewall/.admin.UninstallProtectionAdminReceiver
 ```
 
-Una vez provisionada, la app aplica por su cuenta:
+Una vez provisionado el dispositivo, la app aplica por su cuenta estas protecciones del modo
+Device Owner:
 
 - `setUninstallBlocked`: el paquete no se puede desinstalar en absoluto
 - `DISALLOW_SAFE_BOOT`: cierra la vía del modo seguro
@@ -122,6 +132,27 @@ Una vez provisionada, la app aplica por su cuenta:
 
 Deliberadamente **no** aplica `DISALLOW_UNINSTALL_APPS` (que impediría desinstalar cualquier
 app del dispositivo) ni `DISALLOW_CONFIG_VPN` (que te dejaría fuera de los ajustes de VPN).
+
+El modo Device Owner también permite pausar apps seleccionadas con horarios recurrentes
+desde **Ajustes → Seguridad → Bloqueo de aplicaciones**. Android suspende los paquetes
+elegidos durante las franjas activas y los libera fuera de ellas, sin `AccessibilityService`
+ni superposiciones en pantalla. Este bloqueo de aplicaciones es independiente de la VPN:
+sigue funcionando con el cortafuegos apagado. Consulta
+[Bloqueo de aplicaciones](bloqueo-de-aplicaciones.md) para saber cómo funcionan los
+horarios, las reglas del PIN y las limitaciones.
+
+Que un horario empiece y termine a tiempo puede usar el acceso especial opcional **Alarmas
+y recordatorios** de Android (`SCHEDULE_EXACT_ALARM`). Sin él, Acutis recurre a alarmas no
+exactas y a comprobaciones periódicas, así que una franja puede empezar o terminar tarde o
+perderse; la pantalla de bloqueo de aplicaciones avisa si ese acceso está denegado y enlaza
+al ajuste de acceso especial.
+
+Estos controles se pueden revertir en la app. Los cambios de reglas se aplican de
+inmediato, y desactivar **Protección contra desinstalación** con el PIN primero libera todas
+las apps que Acutis haya suspendido; solo llama a `clearDeviceOwnerApp` después de haber
+liberado todas las suspensiones registradas. Si esa limpieza falla, el modo Device Owner
+sigue activo y Ajustes muestra el error para que puedas reintentar, en lugar de dejar apps
+suspendidas.
 
 ## Política de la tienda
 

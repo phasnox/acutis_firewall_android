@@ -62,6 +62,7 @@ class SettingsDataStore @Inject constructor(
         private val UNINSTALL_PROTECTION_SELF_DISABLE = booleanPreferencesKey("uninstall_protection_self_disable")
         private val CUSTOM_DNS_SERVER = stringPreferencesKey("custom_dns_server")
         private val EXCLUDED_APPS = stringSetPreferencesKey("excluded_apps")
+        private val APP_BLOCK_SUSPENDED_PACKAGES = stringSetPreferencesKey("app_block_suspended_packages")
         private const val PIN_HASH_KEY = "pin_hash"
         private const val TAMPER_RECORD_CLASS = "com.acutis.firewall.admin.TamperRecord"
         private const val TAG = "SettingsDataStore"
@@ -110,6 +111,10 @@ class SettingsDataStore @Inject constructor(
      */
     val excludedApps: Flow<Set<String>> = dataStore.data.map { prefs ->
         prefs[EXCLUDED_APPS] ?: emptySet()
+    }
+
+    val appBlockSuspendedPackages: Flow<Set<String>> = dataStore.data.map { prefs ->
+        prefs[APP_BLOCK_SUSPENDED_PACKAGES] ?: emptySet()
     }
 
     val lockdownModeDetected: Flow<Boolean> = dataStore.data.map { prefs ->
@@ -198,6 +203,12 @@ class SettingsDataStore @Inject constructor(
         val cleaned = packages.map { it.trim() }.filter { it.isNotEmpty() }.toSet()
         dataStore.edit { prefs ->
             prefs[EXCLUDED_APPS] = cleaned
+        }
+    }
+
+    suspend fun setAppBlockSuspendedPackages(packages: Set<String>) {
+        dataStore.edit { prefs ->
+            prefs[APP_BLOCK_SUSPENDED_PACKAGES] = packages
         }
     }
 

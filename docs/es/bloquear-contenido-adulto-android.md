@@ -75,12 +75,12 @@ usa tu red.
 5. Pon un PIN en **Ajustes → Seguridad → Activar protección con PIN**, para que el
    cortafuegos no se pueda desactivar desde el teléfono.
 
-Qué se le escapa: el filtro solo ve el DNS del puerto 53. El DNS seguro de Chrome y la DNS
-privada de Android cifran las consultas y se saltan el túnel: desactiva los dos. Cualquier
-otra VPN activa también sustituye a Acutis Firewall, porque Android permite una sola VPN a
-la vez. Y un filtro DNS bloquea por nombre de dominio: una página nueva, o contenido para
-adultos servido desde un dominio compartido, puede resolverse antes de que la lista se
-actualice.
+Qué se le escapa: el filtro solo ve el DNS del puerto 53. Bloquea los nombres públicos
+conocidos de DoH/DoT y encamina sus direcciones, pero un resolutor cifrado propio se salta
+el túnel: desactiva el DNS seguro de Chrome y la DNS privada de Android. Cualquier otra VPN
+activa también sustituye a Acutis Firewall, porque Android permite una sola VPN a la vez. Y
+un filtro DNS bloquea por nombre de dominio: una página nueva, o contenido para adultos
+servido desde un dominio compartido, puede resolverse antes de que la lista se actualice.
 
 ## Cuál elegir
 
@@ -100,8 +100,9 @@ dos filtros basados en VPN a la vez.
 cualquier app puede solicitar sin root.
 
 **¿Bloquea también dentro de las apps, no solo en el navegador?** Sí, en cualquier app que
-resuelva dominios a través del DNS de Android. La excepción son las apps con servidores DNS
-propios o con su propio DNS cifrado.
+resuelva dominios a través del DNS de Android o de un resolutor público conocido. La
+excepción son las apps con un servidor DNS escrito a mano fuera de esos proveedores o con
+un resolutor cifrado propio.
 
 **¿Mi hijo puede desactivarlo?** Con Acutis Firewall, solo con el PIN: la protección contra
 desinstalación bloquea desinstalar, forzar la detención y borrar los datos. Un usuario

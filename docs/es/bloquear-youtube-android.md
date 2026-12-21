@@ -84,9 +84,10 @@ precisamente no quieren.
 ## Qué sigue pasando
 
 - **Otro resolutor DNS.** Si el niño configura **Ajustes → Red → DNS privado** con un
-  nombre de host, o activa el DNS seguro de Chrome (`chrome://settings/security`), esas
-  consultas van cifradas y se saltan el filtro. Desactiva los dos, teniendo en cuenta que
-  en muchos teléfonos se pueden volver a activar sin el PIN.
+  resolutor propio fuera de los proveedores públicos bloqueados, o activa el DNS seguro
+  de Chrome (`chrome://settings/security`), esas consultas van cifradas y se saltan el
+  filtro. Desactiva los dos, teniendo en cuenta que en muchos teléfonos se pueden volver
+  a activar sin el PIN.
 - **Otra VPN.** Android permite una sola VPN a la vez. Otra app de VPN sustituye a Acutis
   Firewall y el filtrado se detiene.
 - **Datos móviles con proxy, o un punto de acceso de otro teléfono.** El filtrado DNS se

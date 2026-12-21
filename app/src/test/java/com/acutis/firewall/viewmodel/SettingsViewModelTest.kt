@@ -8,6 +8,7 @@ import com.acutis.firewall.blocklist.BlocklistDownloader
 import com.acutis.firewall.data.db.entities.BlockCategory
 import com.acutis.firewall.admin.UninstallProtectionManager
 import com.acutis.firewall.data.preferences.SettingsDataStore
+import com.acutis.firewall.service.AppBlockManager
 import com.acutis.firewall.ui.screens.settings.SettingsPendingAction
 import com.acutis.firewall.ui.screens.settings.SettingsViewModel
 import io.mockk.*
@@ -27,6 +28,7 @@ class SettingsViewModelTest {
     private lateinit var settingsDataStore: SettingsDataStore
     private lateinit var blocklistDownloader: BlocklistDownloader
     private lateinit var uninstallProtection: UninstallProtectionManager
+    private lateinit var appBlockManager: AppBlockManager
     private lateinit var viewModel: SettingsViewModel
 
     private val testDispatcher = StandardTestDispatcher()
@@ -47,6 +49,14 @@ class SettingsViewModelTest {
         blocklistDownloader = mockk(relaxed = true)
         uninstallProtection = mockk(relaxed = true)
         every { uninstallProtection.isProtectionActive() } returns false
+        every { uninstallProtection.isDeviceOwner() } returns false
+        appBlockManager = mockk(relaxed = true)
+        // Release succeeds, so run the removal callback exactly as the real
+        // manager does once tracked suspensions have been cleared.
+        coEvery { appBlockManager.releaseAll(any()) } coAnswers {
+            val disable = firstArg<() -> Boolean>()
+            disable()
+        }
 
         every { settingsDataStore.pinEnabled } returns flowOf(false)
         every { settingsDataStore.autoStartEnabled } returns flowOf(true)
@@ -61,7 +71,13 @@ class SettingsViewModelTest {
     }
 
     private fun createViewModel(): SettingsViewModel {
-        return SettingsViewModel(context, settingsDataStore, blocklistDownloader, uninstallProtection)
+        return SettingsViewModel(
+            context,
+            settingsDataStore,
+            blocklistDownloader,
+            uninstallProtection,
+            appBlockManager
+        )
     }
 
     @Test
@@ -75,6 +91,7 @@ class SettingsViewModelTest {
             val state = awaitItem()
             assertThat(state.isPinEnabled).isFalse()
             assertThat(state.hasPin).isFalse()
+            assertThat(state.isDeviceOwner).isFalse()
             assertThat(state.autoStartEnabled).isTrue()
             assertThat(state.customDnsServer).isNull()
             assertThat(state.showDnsDialog).isFalse()
@@ -468,6 +485,59 @@ class SettingsViewModelTest {
             settingsDataStore.setUninstallProtectionSelfDisable(true)
             uninstallProtection.disableProtection()
         }
+        coVerify { settingsDataStore.setUninstallProtectionEnabled(false) }
+    }
+
+    @Test
+    fun `clearing device owner releases app suspensions before removing protection`() = runTest {
+        every { settingsDataStore.hasPin() } returns false
+        val order = mutableListOf<String>()
+        coEvery { appBlockManager.releaseAll(any()) } coAnswers {
+            order += "release"
+            val disable = firstArg<() -> Boolean>()
+            val result = disable()
+            order += "release-complete"
+            result
+        }
+        every { uninstallProtection.disableProtection() } answers {
+            order += "disable"
+            true
+        }
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.onUninstallProtectionToggle(false)
+        advanceUntilIdle()
+
+        // disableProtection must run inside releaseAll's callback, after the
+        // suspensions have been cleared and before releaseAll returns.
+        assertThat(order).containsExactly("release", "disable", "release-complete").inOrder()
+    }
+
+    @Test
+    fun `release failure blocks removal, resets self-disable, and keeps protection active`() = runTest {
+        every { settingsDataStore.hasPin() } returns false
+        every { uninstallProtection.isProtectionActive() } returns true
+        coEvery { appBlockManager.releaseAll(any()) } returns false
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.onUninstallProtectionToggle(false)
+        advanceUntilIdle()
+
+        verify(exactly = 0) { uninstallProtection.disableProtection() }
+        coVerifyOrder {
+            settingsDataStore.setUninstallProtectionSelfDisable(true)
+            appBlockManager.releaseAll(any())
+            settingsDataStore.setUninstallProtectionSelfDisable(false)
+        }
+        coVerify(exactly = 0) { settingsDataStore.setUninstallProtectionEnabled(false) }
+        viewModel.uiState.test {
+            val state = awaitItem()
+            assertThat(state.uninstallProtectionError).isTrue()
+            assertThat(state.isUninstallProtectionActive).isTrue()
+            cancelAndIgnoreRemainingEvents()
+        }
     }
 
     @Test
@@ -499,6 +569,7 @@ class SettingsViewModelTest {
         viewModel.onUninstallProtectionToggle(false)
         advanceUntilIdle()
 
+        coVerify { appBlockManager.releaseAll(any()) }
         verify { uninstallProtection.disableProtection() }
         viewModel.uiState.test {
             assertThat(awaitItem().showPinVerifyDialog).isFalse()
@@ -521,6 +592,7 @@ class SettingsViewModelTest {
             cancelAndIgnoreRemainingEvents()
         }
         coVerify { settingsDataStore.setUninstallProtectionSelfDisable(false) }
+        coVerify(exactly = 0) { settingsDataStore.setUninstallProtectionEnabled(false) }
     }
 
     @Test
@@ -535,5 +607,26 @@ class SettingsViewModelTest {
             assertThat(awaitItem().isUninstallProtectionActive).isTrue()
             cancelAndIgnoreRemainingEvents()
         }
+    }
+
+    @Test
+    fun `refresh reads device owner state from the platform and reconciles`() = runTest {
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.uiState.test {
+            assertThat(awaitItem().isDeviceOwner).isFalse()
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        every { uninstallProtection.isDeviceOwner() } returns true
+        viewModel.refreshUninstallProtectionState()
+        advanceUntilIdle()
+
+        viewModel.uiState.test {
+            assertThat(awaitItem().isDeviceOwner).isTrue()
+            cancelAndIgnoreRemainingEvents()
+        }
+        coVerify(exactly = 2) { appBlockManager.reconcileAndSchedule() }
     }
 }

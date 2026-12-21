@@ -96,6 +96,13 @@ the tamper alert, so [Forgot your PIN?](forgot-pin.md) walks through what to do 
 
 ## Device Owner mode (advanced, genuinely unremovable)
 
+Device Owner mode is **optional**. It cannot be enabled from the app or Play; it is
+provisioned only on a freshly factory-reset device with **no accounts added**, using the
+`adb` command below. Plain uninstall protection stays an ordinary device admin: it
+requests no additional device policies (`<uses-policies />` is empty) and relies only on
+the active-admin state to block its own uninstall. Device Owner mode needs no extra
+declared device policies either.
+
 This is the only configuration that cannot be undone from Settings. It blocks
 uninstall outright, plus Safe Mode and factory reset, and Android refuses to force
 stop the app or clear its storage, even over `adb`.
@@ -107,13 +114,13 @@ and a factory reset from recovery mode is the only way out**, because the app al
 blocks the reset in Settings. Set this up only on a phone you are willing to reset, and
 keep the PIN somewhere safe.
 
-It requires a freshly factory-reset device with **no accounts added**:
+Provisioning requires a freshly factory-reset device with **no accounts added**:
 
 ```bash
 adb shell dpm set-device-owner com.acutis.firewall/.admin.UninstallProtectionAdminReceiver
 ```
 
-Once provisioned, the app applies on its own:
+Once provisioned, the app applies its Device Owner hardening on its own:
 
 - `setUninstallBlocked` — the package cannot be uninstalled at all
 - `DISALLOW_SAFE_BOOT` — closes the Safe Mode bypass
@@ -122,6 +129,24 @@ Once provisioned, the app applies on its own:
 It deliberately does **not** apply `DISALLOW_UNINSTALL_APPS` (which would block
 uninstalling every app on the device) or `DISALLOW_CONFIG_VPN` (which would lock you
 out of VPN settings too).
+
+Device Owner mode also lets you pause selected apps on repeating schedules from
+**Settings → Security → App blocking**. Android suspends the chosen packages during
+enabled windows and releases them outside those windows, without an AccessibilityService
+or screen overlays. This app blocking is separate from the VPN: it keeps working while
+the firewall is off. See [App blocking](app-blocking.md) for schedule behaviour, PIN
+rules and limitations.
+
+Starting and ending a schedule on time can use Android's optional **Alarms & reminders**
+special access (`SCHEDULE_EXACT_ALARM`). Without it, Acutis falls back to inexact alarms
+and periodic reconciliation, so a window can start or end late or be missed; the App
+blocking screen warns when that access is denied and links to the special-access setting.
+
+These controls are reversible in the app. Rule changes are reconciled immediately, and
+turning off Uninstall protection with the PIN first unsuspends every app Acutis has
+suspended; it calls `clearDeviceOwnerApp` only after all tracked suspensions are
+released. If that cleanup fails, Device Owner mode stays active and Settings reports the
+failure so you can retry, rather than leaving apps suspended.
 
 ## Store policy
 

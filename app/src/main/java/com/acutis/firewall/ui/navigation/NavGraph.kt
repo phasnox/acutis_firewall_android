@@ -7,6 +7,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
+import com.acutis.firewall.ui.screens.appblocking.AppBlockingScreen
 import com.acutis.firewall.ui.screens.blocklist.BlocklistScreen
 import com.acutis.firewall.ui.screens.blocklist.CustomListDetailScreen
 import com.acutis.firewall.ui.screens.home.HomeScreen
@@ -20,6 +21,7 @@ sealed class Screen(val route: String) {
         fun createRoute(listId: Long) = "custom_list/$listId"
     }
     object TimeRules : Screen("time_rules")
+    object AppBlocking : Screen("app_blocking")
     object Settings : Screen("settings")
 }
 
@@ -78,10 +80,21 @@ fun NavGraph(
             )
         }
 
+        composable(Screen.AppBlocking.route) {
+            AppBlockingScreen(
+                onNavigateBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
         composable(Screen.Settings.route) {
             SettingsScreen(
                 onNavigateBack = {
                     navController.popBackStack()
+                },
+                onNavigateToAppBlocking = {
+                    navController.navigate(Screen.AppBlocking.route)
                 }
             )
         }

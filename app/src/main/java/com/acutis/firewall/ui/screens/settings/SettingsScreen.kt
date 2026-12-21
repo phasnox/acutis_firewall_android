@@ -41,6 +41,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun SettingsScreen(
     onNavigateBack: () -> Unit,
+    onNavigateToAppBlocking: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -86,7 +87,17 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = viewModel::clearUninstallProtectionError,
             title = { Text(stringResource(R.string.uninstall_protection)) },
-            text = { Text(stringResource(R.string.uninstall_protection_disable_failed)) },
+            text = {
+                Text(
+                    stringResource(
+                        if (uiState.isDeviceOwner) {
+                            R.string.app_blocking_disable_failed
+                        } else {
+                            R.string.uninstall_protection_disable_failed
+                        }
+                    )
+                )
+            },
             confirmButton = {
                 TextButton(onClick = viewModel::clearUninstallProtectionError) { Text("OK") }
             }
@@ -258,6 +269,21 @@ fun SettingsScreen(
 
             item {
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+            }
+
+            item {
+                SettingsClickableItem(
+                    icon = Icons.Default.AppBlocking,
+                    title = stringResource(R.string.app_blocking),
+                    description = stringResource(
+                        if (uiState.isDeviceOwner) {
+                            R.string.app_blocking_summary
+                        } else {
+                            R.string.app_blocking_owner_required
+                        }
+                    ),
+                    onClick = onNavigateToAppBlocking
+                )
             }
 
             item {

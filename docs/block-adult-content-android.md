@@ -73,8 +73,9 @@ your network already uses.
 5. Set a PIN in **Settings → Security → Enable PIN protection**, so the firewall cannot
    be switched off from the phone.
 
-What it misses: the filter only sees DNS on port 53. Chrome's secure DNS and Android's
-Private DNS both encrypt queries so they skip the tunnel — turn both off. Any other
+What it misses: the filter only sees DNS on port 53. It blocks the well-known public
+DoH/DoT hostnames and routes their resolver addresses, but a custom encrypted resolver
+skips the tunnel — turn off Chrome's secure DNS and Android's Private DNS. Any other
 active VPN also replaces Acutis Firewall, because Android allows one VPN at a time. And
 a DNS filter blocks by domain name: a site that is new, or that serves adult content
 from a shared domain, may resolve before the list catches up.
@@ -97,8 +98,9 @@ do not run two VPN-based filters at once.
 `VpnService` API, which any app can request without root.
 
 **Will this block adult content inside apps, not just browsers?** Yes, for any app that
-resolves domains through Android's DNS. Apps with their own hardcoded DNS servers or
-their own encrypted DNS are the exception.
+resolves domains through Android's DNS or a well-known public resolver. Apps that use a
+hardcoded resolver outside those providers or a custom encrypted resolver are the
+exception.
 
 **Can my child turn it off?** With Acutis Firewall, only with the PIN: uninstall
 protection blocks uninstall, force stop and clearing storage. A determined user can

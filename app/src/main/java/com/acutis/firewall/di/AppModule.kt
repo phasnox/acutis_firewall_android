@@ -6,6 +6,7 @@ import androidx.room.Room
 import androidx.work.WorkManager
 import com.acutis.firewall.blocklist.DefaultHttpFetcher
 import com.acutis.firewall.blocklist.HttpFetcher
+import com.acutis.firewall.data.db.AppBlockRuleDao
 import com.acutis.firewall.data.db.AppDatabase
 import com.acutis.firewall.data.db.BlockedSiteDao
 import com.acutis.firewall.data.db.CustomBlocklistDao
@@ -35,7 +36,12 @@ object AppModule {
             AppDatabase::class.java,
             "acutis_firewall_db"
         )
-            .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4)
+            .addMigrations(
+                AppDatabase.MIGRATION_1_2,
+                AppDatabase.MIGRATION_2_3,
+                AppDatabase.MIGRATION_3_4,
+                AppDatabase.MIGRATION_4_5
+            )
             .build()
     }
 
@@ -55,6 +61,12 @@ object AppModule {
     @Singleton
     fun provideCustomBlocklistDao(database: AppDatabase): CustomBlocklistDao {
         return database.customBlocklistDao()
+    }
+
+    @Provides
+    @Singleton
+    fun provideAppBlockRuleDao(database: AppDatabase): AppBlockRuleDao {
+        return database.appBlockRuleDao()
     }
 
     @Provides

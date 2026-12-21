@@ -23,7 +23,9 @@ import com.acutis.firewall.data.db.entities.BlockCategory
 import com.acutis.firewall.data.db.entities.CustomBlocklist
 import com.acutis.firewall.data.db.entities.TimeRule
 import com.acutis.firewall.data.db.entities.TimeRuleAction
+import com.acutis.firewall.ui.components.DaySelector
 import com.acutis.firewall.ui.components.PinDialog
+import com.acutis.firewall.ui.components.ScheduleTimeSelector
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -423,52 +425,17 @@ private fun AddEditRuleDialog(
 
                 when (data.ruleType) {
                     RuleType.SCHEDULE -> {
-                        // Convert hour:minute to slot index (0-47 for 30-min intervals)
-                        val startSlot = data.startHour * 2 + (data.startMinute / 30)
-                        val endSlot = data.endHour * 2 + (data.endMinute / 30)
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Column {
-                                Text("Start", style = MaterialTheme.typography.labelSmall)
-                                Text(
-                                    "${String.format("%02d", data.startHour)}:${String.format("%02d", data.startMinute)}",
-                                    style = MaterialTheme.typography.bodyLarge
-                                )
-                            }
-                            Column {
-                                Text("End", style = MaterialTheme.typography.labelSmall)
-                                Text(
-                                    "${String.format("%02d", data.endHour)}:${String.format("%02d", data.endMinute)}",
-                                    style = MaterialTheme.typography.bodyLarge
-                                )
-                            }
-                        }
-                        Text("Start time", style = MaterialTheme.typography.labelSmall)
-                        Slider(
-                            value = startSlot.toFloat(),
-                            onValueChange = { slot ->
-                                val slotInt = slot.toInt()
-                                val hour = slotInt / 2
-                                val minute = (slotInt % 2) * 30
+                        ScheduleTimeSelector(
+                            startHour = data.startHour,
+                            startMinute = data.startMinute,
+                            endHour = data.endHour,
+                            endMinute = data.endMinute,
+                            onStartChange = { hour, minute ->
                                 onDataChange(data.copy(startHour = hour, startMinute = minute))
                             },
-                            valueRange = 0f..47f,
-                            steps = 46
-                        )
-                        Text("End time", style = MaterialTheme.typography.labelSmall)
-                        Slider(
-                            value = endSlot.toFloat(),
-                            onValueChange = { slot ->
-                                val slotInt = slot.toInt()
-                                val hour = slotInt / 2
-                                val minute = (slotInt % 2) * 30
+                            onEndChange = { hour, minute ->
                                 onDataChange(data.copy(endHour = hour, endMinute = minute))
-                            },
-                            valueRange = 0f..47f,
-                            steps = 46
+                            }
                         )
                     }
                     RuleType.DAILY_LIMIT -> {
@@ -484,28 +451,12 @@ private fun AddEditRuleDialog(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Text("Days", style = MaterialTheme.typography.labelMedium)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    listOf("M", "T", "W", "T", "F", "S", "S").forEachIndexed { index, day ->
-                        val dayNum = index + 1
-                        val isSelected = data.selectedDays.contains(dayNum)
-                        FilterChip(
-                            selected = isSelected,
-                            onClick = {
-                                val newDays = if (isSelected) {
-                                    data.selectedDays - dayNum
-                                } else {
-                                    data.selectedDays + dayNum
-                                }
-                                onDataChange(data.copy(selectedDays = newDays.sorted()))
-                            },
-                            label = { Text(day) }
-                        )
+                DaySelector(
+                    selectedDays = data.selectedDays,
+                    onDaysChange = { days ->
+                        onDataChange(data.copy(selectedDays = days))
                     }
-                }
+                )
             }
         },
         confirmButton = {

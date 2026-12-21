@@ -12,7 +12,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * The only place in the app that touches [DevicePolicyManager].
+ * One of the two places in the app that touches [DevicePolicyManager]; the other
+ * is [AppBlockPolicyManager].
  *
  * While the receiver is an active device admin the platform refuses to uninstall
  * the package, which is what actually stops a child from removing the app. Every
@@ -36,9 +37,14 @@ class UninstallProtectionManager @Inject constructor(
         false
     }
 
-    fun isDeviceOwner(): Boolean = runCatching {
+    fun ownerStatus(): Boolean? = runCatching {
         devicePolicyManager.isDeviceOwnerApp(context.packageName)
-    }.getOrElse { false }
+    }.getOrElse {
+        Log.w(TAG, "isDeviceOwnerApp failed", it)
+        null
+    }
+
+    fun isDeviceOwner(): Boolean = ownerStatus() ?: false
 
     /** Intent for the system "activate device admin" screen. */
     fun buildAddAdminIntent(): Intent =

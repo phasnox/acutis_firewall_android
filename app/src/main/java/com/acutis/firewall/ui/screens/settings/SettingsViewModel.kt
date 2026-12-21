@@ -9,6 +9,7 @@ import com.acutis.firewall.admin.UninstallProtectionManager
 import com.acutis.firewall.blocklist.BlocklistDownloader
 import com.acutis.firewall.data.db.entities.BlockCategory
 import com.acutis.firewall.data.preferences.SettingsDataStore
+import com.acutis.firewall.service.AppBlockManager
 import com.acutis.firewall.service.FirewallVpnService
 import com.acutis.firewall.service.VpnAppExclusions
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -30,6 +31,7 @@ data class SettingsUiState(
     val pinError: Boolean = false,
     val pendingAction: SettingsPendingAction? = null,
     val isUninstallProtectionActive: Boolean = false,
+    val isDeviceOwner: Boolean = false,
     val showUninstallProtectionNeedsPinDialog: Boolean = false,
     val uninstallProtectionError: Boolean = false,
     val isDownloading: Boolean = false,
@@ -59,7 +61,8 @@ class SettingsViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val settingsDataStore: SettingsDataStore,
     private val blocklistDownloader: BlocklistDownloader,
-    private val uninstallProtection: UninstallProtectionManager
+    private val uninstallProtection: UninstallProtectionManager,
+    private val appBlockManager: AppBlockManager
 ) : ViewModel() {
 
     private companion object {
@@ -76,14 +79,17 @@ class SettingsViewModel @Inject constructor(
                 settingsDataStore.autoStartEnabled,
                 settingsDataStore.customDnsServer
             ) { pinEnabled, autoStart, customDnsServer ->
-                _uiState.value.copy(
-                    isPinEnabled = pinEnabled,
-                    hasPin = settingsDataStore.hasPin(),
-                    autoStartEnabled = autoStart,
-                    customDnsServer = customDnsServer
-                )
-            }.collect { state ->
-                _uiState.value = state
+                Triple(pinEnabled, autoStart, customDnsServer)
+            }.collect { (pinEnabled, autoStart, customDnsServer) ->
+                val hasPin = settingsDataStore.hasPin()
+                _uiState.update {
+                    it.copy(
+                        isPinEnabled = pinEnabled,
+                        hasPin = hasPin,
+                        autoStartEnabled = autoStart,
+                        customDnsServer = customDnsServer
+                    )
+                }
             }
         }
         refreshUninstallProtectionState()
@@ -102,7 +108,18 @@ class SettingsViewModel @Inject constructor(
             // owner via the documented adb setup.
             uninstallProtection.applyDeviceOwnerHardening()
         }
-        _uiState.value = _uiState.value.copy(isUninstallProtectionActive = active)
+        val isDeviceOwner = uninstallProtection.isDeviceOwner()
+        _uiState.update {
+            it.copy(
+                isUninstallProtectionActive = active,
+                isDeviceOwner = isDeviceOwner
+            )
+        }
+        // Reconcile after resume so a device provisioned (or revoked) as device
+        // owner without a reboot picks up the stored rules.
+        viewModelScope.launch {
+            appBlockManager.reconcileAndSchedule()
+        }
     }
 
     fun buildAddAdminIntent(): Intent = uninstallProtection.buildAddAdminIntent()
@@ -113,7 +130,7 @@ class SettingsViewModel @Inject constructor(
             // The screen launches the system activation screen; we only block the
             // case where there is no PIN to unlock it with later.
             if (!settingsDataStore.hasPin()) {
-                _uiState.value = _uiState.value.copy(showUninstallProtectionNeedsPinDialog = true)
+                _uiState.update { it.copy(showUninstallProtectionNeedsPinDialog = true) }
             }
             return
         }
@@ -126,59 +143,69 @@ class SettingsViewModel @Inject constructor(
             return
         }
 
-        _uiState.value = _uiState.value.copy(
-            showPinVerifyDialog = true,
-            pendingAction = SettingsPendingAction.DISABLE_UNINSTALL_PROTECTION
-        )
+        _uiState.update {
+            it.copy(
+                showPinVerifyDialog = true,
+                pendingAction = SettingsPendingAction.DISABLE_UNINSTALL_PROTECTION
+            )
+        }
     }
 
     private fun disableUninstallProtectionInternal() {
         viewModelScope.launch {
-            // Awaited before removeActiveAdmin so onDisabled cannot fire first and
-            // report the parent's own removal as tampering.
+            // Awaited before releaseAll/removal so onDisabled cannot fire first and
+            // report the parent's own removal as tampering. The removal is the
+            // callback releaseAll runs only after every suspended package is
+            // released: once the device owner is cleared this app cannot unsuspend.
             settingsDataStore.setUninstallProtectionSelfDisable(true)
 
-            val removed = uninstallProtection.disableProtection()
-            settingsDataStore.setUninstallProtectionEnabled(false)
-
-            if (!removed) {
+            val disabled = appBlockManager.releaseAll {
+                uninstallProtection.disableProtection()
+            }
+            if (disabled) {
+                settingsDataStore.setUninstallProtectionEnabled(false)
+            } else {
                 settingsDataStore.setUninstallProtectionSelfDisable(false)
-                _uiState.value = _uiState.value.copy(uninstallProtectionError = true)
+                _uiState.update { it.copy(uninstallProtectionError = true) }
             }
             refreshUninstallProtectionState()
         }
     }
 
     fun dismissUninstallProtectionNeedsPinDialog() {
-        _uiState.value = _uiState.value.copy(showUninstallProtectionNeedsPinDialog = false)
+        _uiState.update { it.copy(showUninstallProtectionNeedsPinDialog = false) }
     }
 
     fun clearUninstallProtectionError() {
-        _uiState.value = _uiState.value.copy(uninstallProtectionError = false)
+        _uiState.update { it.copy(uninstallProtectionError = false) }
     }
 
     fun onPinToggle(enabled: Boolean) {
         if (enabled) {
             if (!_uiState.value.hasPin) {
-                _uiState.value = _uiState.value.copy(showPinSetupDialog = true)
+                _uiState.update { it.copy(showPinSetupDialog = true) }
             } else {
                 viewModelScope.launch {
                     settingsDataStore.setPinEnabled(true)
                 }
             }
         } else {
-            _uiState.value = _uiState.value.copy(
-                showPinVerifyDialog = true,
-                pendingAction = SettingsPendingAction.DISABLE_PIN
-            )
+            _uiState.update {
+                it.copy(
+                    showPinVerifyDialog = true,
+                    pendingAction = SettingsPendingAction.DISABLE_PIN
+                )
+            }
         }
     }
 
     fun onChangePin() {
-        _uiState.value = _uiState.value.copy(
-            showPinVerifyDialog = true,
-            pendingAction = SettingsPendingAction.CHANGE_PIN
-        )
+        _uiState.update {
+            it.copy(
+                showPinVerifyDialog = true,
+                pendingAction = SettingsPendingAction.CHANGE_PIN
+            )
+        }
     }
 
     fun onPinSetup(pin: String) {
@@ -186,18 +213,22 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             settingsDataStore.setPinEnabled(true)
         }
-        _uiState.value = _uiState.value.copy(
-            showPinSetupDialog = false,
-            hasPin = true
-        )
+        _uiState.update {
+            it.copy(
+                showPinSetupDialog = false,
+                hasPin = true
+            )
+        }
     }
 
     fun onPinVerified(pin: String) {
         if (settingsDataStore.verifyPin(pin)) {
-            _uiState.value = _uiState.value.copy(
-                showPinVerifyDialog = false,
-                pinError = false
-            )
+            _uiState.update {
+                it.copy(
+                    showPinVerifyDialog = false,
+                    pinError = false
+                )
+            }
             when (_uiState.value.pendingAction) {
                 SettingsPendingAction.DISABLE_PIN -> {
                     viewModelScope.launch {
@@ -205,7 +236,7 @@ class SettingsViewModel @Inject constructor(
                     }
                 }
                 SettingsPendingAction.CHANGE_PIN -> {
-                    _uiState.value = _uiState.value.copy(showPinSetupDialog = true)
+                    _uiState.update { it.copy(showPinSetupDialog = true) }
                 }
                 SettingsPendingAction.DISABLE_UNINSTALL_PROTECTION -> {
                     disableUninstallProtectionInternal()
@@ -215,22 +246,24 @@ class SettingsViewModel @Inject constructor(
                 }
                 null -> {}
             }
-            _uiState.value = _uiState.value.copy(pendingAction = null)
+            _uiState.update { it.copy(pendingAction = null) }
         } else {
-            _uiState.value = _uiState.value.copy(pinError = true)
+            _uiState.update { it.copy(pinError = true) }
         }
     }
 
     fun dismissPinSetupDialog() {
-        _uiState.value = _uiState.value.copy(showPinSetupDialog = false)
+        _uiState.update { it.copy(showPinSetupDialog = false) }
     }
 
     fun dismissPinVerifyDialog() {
-        _uiState.value = _uiState.value.copy(
-            showPinVerifyDialog = false,
-            pinError = false,
-            pendingAction = null
-        )
+        _uiState.update {
+            it.copy(
+                showPinVerifyDialog = false,
+                pinError = false,
+                pendingAction = null
+            )
+        }
     }
 
     /**
@@ -239,17 +272,19 @@ class SettingsViewModel @Inject constructor(
      */
     fun onExcludedAppsClick() {
         if (_uiState.value.isPinEnabled && settingsDataStore.hasPin()) {
-            _uiState.value = _uiState.value.copy(
-                showPinVerifyDialog = true,
-                pendingAction = SettingsPendingAction.MANAGE_EXCLUDED_APPS
-            )
+            _uiState.update {
+                it.copy(
+                    showPinVerifyDialog = true,
+                    pendingAction = SettingsPendingAction.MANAGE_EXCLUDED_APPS
+                )
+            }
         } else {
             openExcludedAppsDialog()
         }
     }
 
     fun dismissExcludedAppsDialog() {
-        _uiState.value = _uiState.value.copy(showExcludedAppsDialog = false)
+        _uiState.update { it.copy(showExcludedAppsDialog = false) }
     }
 
     fun onAddExcludedApp(packageName: String) {
@@ -261,7 +296,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     private fun openExcludedAppsDialog() {
-        _uiState.value = _uiState.value.copy(showExcludedAppsDialog = true)
+        _uiState.update { it.copy(showExcludedAppsDialog = true) }
         refreshExcludedApps()
     }
 
@@ -310,10 +345,12 @@ class SettingsViewModel @Inject constructor(
                 .filterKeys { it != context.packageName && it !in builtInPackages && it !in stored }
                 .map { (packageName, label) -> ExcludedApp(packageName, label, builtIn = false) }
                 .sortedBy { it.label.lowercase() }
-            _uiState.value = _uiState.value.copy(
-                excludedApps = builtIn + userApps,
-                addableApps = addable
-            )
+            _uiState.update {
+                it.copy(
+                    excludedApps = builtIn + userApps,
+                    addableApps = addable
+                )
+            }
         }
     }
 
@@ -343,11 +380,11 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun onDnsServerClick() {
-        _uiState.value = _uiState.value.copy(showDnsDialog = true)
+        _uiState.update { it.copy(showDnsDialog = true) }
     }
 
     fun dismissDnsServerDialog() {
-        _uiState.value = _uiState.value.copy(showDnsDialog = false)
+        _uiState.update { it.copy(showDnsDialog = false) }
     }
 
     /**
@@ -360,7 +397,7 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             settingsDataStore.setCustomDnsServer(normalized)
             notifyDnsServerChanged()
-            _uiState.value = _uiState.value.copy(showDnsDialog = false)
+            _uiState.update { it.copy(showDnsDialog = false) }
         }
     }
 
@@ -379,11 +416,13 @@ class SettingsViewModel @Inject constructor(
         if (_uiState.value.isDownloading) return
 
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(
-                isDownloading = true,
-                downloadProgress = "Downloading adult content list...",
-                lastDownloadResult = null
-            )
+            _uiState.update {
+                it.copy(
+                    isDownloading = true,
+                    downloadProgress = "Downloading adult content list...",
+                    lastDownloadResult = null
+                )
+            }
 
             var totalDomains = 0
             val results = mutableListOf<String>()
@@ -395,7 +434,7 @@ class SettingsViewModel @Inject constructor(
                 results.add("Adult: ${adultResult.domainsAdded}")
             }
 
-            _uiState.value = _uiState.value.copy(downloadProgress = "Downloading malware list...")
+            _uiState.update { it.copy(downloadProgress = "Downloading malware list...") }
 
             // Download malware list
             val malwareResult = blocklistDownloader.downloadAndSaveBlocklist(BlockCategory.MALWARE)
@@ -404,7 +443,7 @@ class SettingsViewModel @Inject constructor(
                 results.add("Malware: ${malwareResult.domainsAdded}")
             }
 
-            _uiState.value = _uiState.value.copy(downloadProgress = "Downloading gambling list...")
+            _uiState.update { it.copy(downloadProgress = "Downloading gambling list...") }
 
             // Download gambling list
             val gamblingResult = blocklistDownloader.downloadAndSaveBlocklist(BlockCategory.GAMBLING)
@@ -413,7 +452,7 @@ class SettingsViewModel @Inject constructor(
                 results.add("Gambling: ${gamblingResult.domainsAdded}")
             }
 
-            _uiState.value = _uiState.value.copy(downloadProgress = "Downloading social media list...")
+            _uiState.update { it.copy(downloadProgress = "Downloading social media list...") }
 
             // Download social media list
             val socialMediaResult = blocklistDownloader.downloadAndSaveBlocklist(BlockCategory.SOCIAL_MEDIA)
@@ -422,15 +461,17 @@ class SettingsViewModel @Inject constructor(
                 results.add("Social Media: ${socialMediaResult.domainsAdded}")
             }
 
-            _uiState.value = _uiState.value.copy(
-                isDownloading = false,
-                downloadProgress = "",
-                lastDownloadResult = "Downloaded $totalDomains domains\n${results.joinToString(", ")}"
-            )
+            _uiState.update {
+                it.copy(
+                    isDownloading = false,
+                    downloadProgress = "",
+                    lastDownloadResult = "Downloaded $totalDomains domains\n${results.joinToString(", ")}"
+                )
+            }
         }
     }
 
     fun clearDownloadResult() {
-        _uiState.value = _uiState.value.copy(lastDownloadResult = null)
+        _uiState.update { it.copy(lastDownloadResult = null) }
     }
 }

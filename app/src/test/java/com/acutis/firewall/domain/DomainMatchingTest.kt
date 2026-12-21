@@ -1,39 +1,16 @@
 package com.acutis.firewall.domain
 
+import com.acutis.firewall.service.DomainMatcher
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
 /**
  * Tests for domain matching logic used by the firewall.
- * This mirrors the logic in FirewallVpnService.shouldBlockDomain()
  */
 class DomainMatchingTest {
 
-    /**
-     * Mirrors FirewallVpnService.shouldBlockDomain() for testing
-     */
-    private fun shouldBlockDomain(domain: String, blockedDomains: Set<String>): Boolean {
-        val normalized = domain.lowercase().trimEnd('.')
-
-        // Direct match
-        if (blockedDomains.contains(normalized)) {
-            return true
-        }
-
-        // Check parent domains and wildcards
-        val parts = normalized.split(".")
-        for (i in parts.indices) {
-            val parent = parts.subList(i, parts.size).joinToString(".")
-            if (blockedDomains.contains(parent)) {
-                return true
-            }
-            if (blockedDomains.contains("*.$parent")) {
-                return true
-            }
-        }
-
-        return false
-    }
+    private fun shouldBlockDomain(domain: String, blockedDomains: Set<String>): Boolean =
+        DomainMatcher.matches(domain, blockedDomains)
 
     @Test
     fun `direct domain match returns true`() {

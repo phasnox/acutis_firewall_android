@@ -74,6 +74,7 @@ class UninstallProtectionAdminReceiver : DeviceAdminReceiver() {
             try {
                 val store = dataStore(appContext)
                 store.setUninstallProtectionEnabled(false)
+                store.setAppBlockSuspendedPackages(emptySet())
                 if (store.isUninstallProtectionSelfDisable()) {
                     // The parent turned it off in-app after entering the PIN.
                     store.setUninstallProtectionSelfDisable(false)

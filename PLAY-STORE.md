@@ -132,9 +132,12 @@ Play will not let the app go to production until every section under **App conte
 is complete.
 
 - **Privacy policy**: `https://acutis.castillo.sh/privacy-policy.html`
-- **App access**: no login, no account, no restricted areas. All features are
-  available after install; Android's VPN consent and the optional device-admin
-  prompt are system dialogs, not app logins.
+- **App access**: no login, no account, no restricted areas. All standard features are
+  available after install; Android's VPN consent and the optional device-admin prompt
+  are system dialogs, not app logins. Optional scheduled app blocking requires Device
+  Owner provisioning on a freshly reset device with no accounts via the documented
+  `adb` command; that is a system setup step, not a login or account, and no features
+  are hidden behind a sign-in.
 - **Ads**: no ads.
 - **Content rating questionnaire**: category Tools or Parenting. Answer "no" to
   every content question — the app blocks adult content but does not contain any.
@@ -183,12 +186,28 @@ prefer a YouTube link.
 ### Device admin explanation
 
 > Uninstall protection is off by default. When a parent enables it in Settings,
-> Android shows its device-admin consent screen; the app requests no device
-> policies (`<uses-policies />` is empty) and only uses the active-admin state to
-> prevent its own uninstall, so a child cannot remove the filter. It is reversible:
-> the parent can turn it off in the app with the PIN, or deactivate it in system
-> Settings, which raises an in-app tamper alert. The app never uses
-> AccessibilityService.
+> Android shows its device-admin consent screen; as a plain device admin the app
+> requests no device policies (`<uses-policies />` is empty) and only uses the
+> active-admin state to prevent its own uninstall, so a child cannot remove the
+> filter. It is reversible: the parent can turn it off in the app with the PIN, or
+> deactivate it in system Settings, which raises an in-app tamper alert. The app never
+> uses AccessibilityService.
+>
+> Device Owner mode is optional and is provisioned only on a freshly factory-reset
+> device with no accounts added, using the documented `adb` command. It applies
+> Device Owner hardening to Acutis itself — `setUninstallBlocked`,
+> `DISALLOW_SAFE_BOOT` and `DISALLOW_FACTORY_RESET` — and enables scheduled
+> suspension of selected apps configured in Settings → Security → App blocking. That
+> app suspension is independent of the VPN, uses no additional declared device-admin
+> policies, and relies on Android refusing to suspend protected system packages; the
+> app reports any package Android rejects. Android's optional "Alarms & reminders"
+> special access (`SCHEDULE_EXACT_ALARM`) is used only to start and stop app schedules
+> on time, with inexact alarms and periodic reconciliation as the fallback. Controls
+> are reversible in the app after a successful cleanup: rule changes reconcile
+> immediately, and turning off uninstall protection with the PIN first unsuspends every
+> app Acutis has suspended and does not clear Device Owner mode until every tracked
+> suspension is released; if cleanup cannot complete, Device Owner remains active and
+> the failure is reported so it can be retried.
 
 ### VPN explanation
 

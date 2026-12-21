@@ -83,4 +83,58 @@ class ManifestAttributesTest {
         }
         assertThat(hasDeviceAdminMetaData).isTrue()
     }
+
+    /**
+     * Scheduled app blocking relies on a non-exported receiver that reconciles on
+     * alarms, boot, package replacement, clock changes and exact-alarm permission
+     * changes. Losing the permission or any action filter would make windows start
+     * or stop late; exporting the receiver would let other apps trigger DPM work.
+     */
+    @Test
+    fun `app block receiver and exact alarm permission are declared`() {
+        val doc = DocumentBuilderFactory.newInstance()
+            .apply { isNamespaceAware = true }
+            .newDocumentBuilder()
+            .parse(manifest())
+
+        val permissions = doc.getElementsByTagName("uses-permission")
+        var hasExactAlarmPermission = false
+        for (i in 0 until permissions.length) {
+            val node = permissions.item(i)
+            if (node.attributes.getNamedItemNS(androidNs, "name")?.nodeValue ==
+                "android.permission.SCHEDULE_EXACT_ALARM"
+            ) {
+                hasExactAlarmPermission = true
+            }
+        }
+        assertThat(hasExactAlarmPermission).isTrue()
+
+        val receivers = doc.getElementsByTagName("receiver")
+        var appBlock: org.w3c.dom.Node? = null
+        for (i in 0 until receivers.length) {
+            val node = receivers.item(i)
+            val name = node.attributes.getNamedItemNS(androidNs, "name")?.nodeValue
+            if (name == ".service.AppBlockReceiver") {
+                appBlock = node
+                break
+            }
+        }
+        val receiver = appBlock ?: error("No .service.AppBlockReceiver in AndroidManifest.xml")
+
+        assertThat(receiver.attributes.getNamedItemNS(androidNs, "exported")?.nodeValue)
+            .isEqualTo("false")
+
+        val actions = (receiver as org.w3c.dom.Element).getElementsByTagName("action")
+        val actionNames = (0 until actions.length).map { index ->
+            actions.item(index).attributes.getNamedItemNS(androidNs, "name")?.nodeValue
+        }
+        assertThat(actionNames).containsExactly(
+            "com.acutis.firewall.action.APP_BLOCK_RECONCILE",
+            "android.intent.action.BOOT_COMPLETED",
+            "android.intent.action.MY_PACKAGE_REPLACED",
+            "android.intent.action.TIME_SET",
+            "android.intent.action.TIMEZONE_CHANGED",
+            "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"
+        )
+    }
 }

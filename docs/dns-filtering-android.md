@@ -12,8 +12,8 @@ date: 2026-11-16
 DNS filtering blocks a site by refusing to translate its name into an IP address, which
 means it works in every app that asks the phone to resolve a name — the browser, an
 in-app webview, most apps — not only in the browser. Apps that resolve names themselves,
-over an encrypted resolver or a hardcoded address, are the exception; the limits section
-below says exactly what that leaves out. It can be done on the device itself with
+over a custom encrypted resolver or a hardcoded address, are the exception; the limits
+section below says exactly what that leaves out. It can be done on the device itself with
 Android's `VpnService` API — no root, no account, no upstream provider seeing the
 queries. The alternative is to point Android's Private DNS at a resolver that filters for
 you, which is less work to set up and hands your query log to that operator.
@@ -67,10 +67,12 @@ uses — so the router or carrier sees no more than before the app was installed
 
 ## Limits you should know before trusting it
 
-- **Encrypted DNS bypasses the filter.** Chrome's "Use secure DNS" and Android's Private
-  DNS both send queries over HTTPS or TLS, outside port 53, where a local filter cannot
-  see them. Turn both off on a child's phone. On a network resolver this is not an issue
-  — the resolver is the one being asked.
+- **Encrypted DNS can bypass the filter.** Chrome's "Use secure DNS" and Android's Private
+  DNS send queries over HTTPS or TLS, outside port 53, where a local filter cannot see
+  them. Acutis blocks the well-known public DoH/DoT hostnames and routes their resolver
+  addresses, but a custom encrypted resolver on an endpoint it does not know still gets
+  past it. Turn both off on a child's phone. On a network resolver this is not an issue —
+  the resolver is the one being asked.
 - **One VPN at a time.** A local DNS filter is a VPN service. Any other VPN app replaces
   it, and Android shows only one active VPN. Acutis warns that another VPN is active and
   does not automatically restart over it. Turn off the other VPN before enabling Acutis
@@ -81,14 +83,19 @@ uses — so the router or carrier sees no more than before the app was installed
   so the browser shows its own "site can't be reached" screen. There is no custom page and
   no per-site message.
 - **What Acutis does capture.** The resolver Android hands to apps, plus the well-known
-  public resolvers — Google, Cloudflare, Quad9 and OpenDNS, over IPv4 and IPv6 — on port
-  53, over UDP and TCP. An app that hardcodes one of those addresses for plain DNS is
-  filtered, and encrypted DNS to those same addresses fails instead of slipping past: the
-  tunnel routes the address and drops everything on it that is not port 53.
-- **Traffic that never asks DNS.** Apps that hardcode an IP address, or resolve through
-  their own encrypted resolver on some other endpoint, are outside DNS filtering
-  entirely. Social media apps often do one or the other, which is why a blocked social
-  network can keep working in its own app while the same site is blocked in the browser.
+  public resolvers — Google Public DNS, Cloudflare (standard and Families), Quad9, OpenDNS
+  (standard, FamilyShield and Sandbox), AdGuard, CleanBrowsing, Control D, NextDNS, AliDNS,
+  DNSPod, Baidu and 360 — over IPv4 and IPv6 where they offer it, on port 53, over UDP and
+  TCP. An app that hardcodes one of those addresses for plain DNS is filtered, and
+  encrypted DNS to those same addresses fails instead of slipping past: the tunnel routes
+  the address and drops everything on it that is not port 53. The DoH and DoT hostnames
+  for these providers are blocked too, so an app cannot bootstrap an encrypted resolver
+  by name.
+- **Traffic that never asks DNS.** Apps that hardcode an IP address, or resolve through a
+  custom encrypted resolver on an endpoint outside the list above, are outside DNS
+  filtering entirely. Social media apps often do one or the other, which is why a blocked
+  social network can keep working in its own app while the same site is blocked in the
+  browser.
 - **Your network's own resolvers are not routed.** They are usually the router, and a
   DNS-only tunnel drops every other port it routes, so capturing them would break the
   router's own pages and captive portals. An app resolving through the router's address
@@ -109,8 +116,9 @@ uses — so the router or carrier sees no more than before the app was installed
 app uses, and Android 10 or later.
 
 **Does it slow down the phone?** A local filter only handles DNS, which is a small
-fraction of traffic. Acutis Firewall routes only the DNS addresses through the tunnel, so
-downloads and video do not pass through the app at all.
+fraction of traffic. Acutis Firewall routes only DNS resolver addresses and DNS-only
+provider ranges through the tunnel, so downloads and video do not pass through the app at
+all.
 
 **Is DNS filtering the same as a firewall?** It is one kind of it. A packet filter can
 block ports and addresses too; a DNS filter only controls name resolution, which is what

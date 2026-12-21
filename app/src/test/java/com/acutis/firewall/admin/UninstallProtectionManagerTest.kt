@@ -25,6 +25,22 @@ class UninstallProtectionManagerTest {
     }
 
     @Test
+    fun `ownerStatus returns null when the ownership probe throws`() {
+        // A transient platform failure must stay distinct from a confirmed non-owner
+        // so callers do not clear tracked state on an inconclusive probe.
+        every { dpm.isDeviceOwnerApp("com.acutis.firewall") } throws RuntimeException("transient")
+
+        assertThat(manager.ownerStatus()).isNull()
+    }
+
+    @Test
+    fun `ownerStatus returns false when the platform confirms a non-owner`() {
+        every { dpm.isDeviceOwnerApp("com.acutis.firewall") } returns false
+
+        assertThat(manager.ownerStatus()).isEqualTo(false)
+    }
+
+    @Test
     fun `isProtectionActive delegates to isAdminActive`() {
         every { dpm.isAdminActive(any()) } returns true
 

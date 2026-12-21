@@ -47,10 +47,10 @@
 
     <!-- Uninstall protection -->
     <string name="device_admin_label">Acutis Firewall uninstall protection</string>
-    <string name="device_admin_description">Blocks uninstalling Acutis Firewall while it is active. Deactivating it in Settings raises an alert in Acutis Firewall. Acutis Firewall does not use any other device administration capability.</string>
+    <string name="device_admin_description">Blocks uninstalling Acutis Firewall while it is active. Deactivating it in Settings raises an alert in Acutis Firewall. As a normal device administrator, Acutis Firewall uses no other device administration capability. When set up as Device Owner, it also pauses apps you select during scheduled blocking windows.</string>
     <string name="uninstall_protection">Uninstall protection</string>
     <string name="uninstall_protection_summary">Block uninstalling this app</string>
-    <string name="uninstall_protection_explanation">Acutis Firewall needs device administrator access so that Android blocks uninstalling it. To remove it, turn it off in Acutis Firewall with your PIN. It will not lock your screen, change your password, or erase any data.</string>
+    <string name="uninstall_protection_explanation">Acutis Firewall needs device administrator access so that Android blocks uninstalling it. When set up as Device Owner, it also pauses apps you select during scheduled blocking windows. To remove it, turn it off in Acutis Firewall with your PIN. It will not lock your screen, change your password, or erase any data.</string>
     <string name="uninstall_protection_needs_pin_title">Set a PIN first</string>
     <string name="uninstall_protection_needs_pin_message">Uninstall protection is unlocked with your parent PIN. Set a PIN before turning it on.</string>
     <string name="uninstall_protection_disable_warning">Removing this lets Acutis Firewall be uninstalled, and a parent will be notified. To remove it properly, open Acutis Firewall and enter the parent PIN in Settings.</string>
@@ -98,5 +98,36 @@
 
     <!-- What the filter can and cannot reach -->
     <string name="filtering_limits_title">What filtering covers</string>
-    <string name="filtering_limits_body">Acutis filters DNS lookups sent to the phone\'s resolver and to well-known public ones. An app that uses its own encrypted resolver (DNS over HTTPS or TLS) or connects to a hardcoded IP address is not filtered. Turn off Android\'s Private DNS and Chrome\'s secure DNS to keep browsers covered.</string>
+    <string name="filtering_limits_body">Acutis filters DNS lookups sent to the phone\'s resolver and to well-known public ones, and blocks their encrypted DNS hostnames. An app that uses a custom encrypted resolver (DNS over HTTPS or TLS) at another address or connects to a hardcoded IP address is not filtered. Turn off Android\'s Private DNS and Chrome\'s secure DNS to keep browsers covered.</string>
+
+    <!-- Scheduled app blocking (Device Owner) -->
+    <string name="app_blocking">App blocking</string>
+    <string name="app_blocking_summary">Pause selected apps on a schedule</string>
+    <string name="app_blocking_owner_required">Requires Device Owner mode</string>
+    <string name="app_blocking_disable_failed">Could not turn off uninstall protection. Try again in Acutis Firewall.</string>
+    <string name="app_blocking_owner_info">Scheduled app blocking requires Device Owner mode, which is set up on a freshly reset device with no accounts added. Until Acutis Firewall is the Device Owner, your rules are saved but not enforced.</string>
+    <string name="app_blocking_command" translatable="false">adb shell dpm set-device-owner com.acutis.firewall/.admin.UninstallProtectionAdminReceiver</string>
+    <string name="app_blocking_guide">Device Owner setup guide</string>
+    <string name="app_blocking_guide_url" translatable="false">https://acutis.castillo.sh/uninstall-protection</string>
+    <string name="app_blocking_pin_info">Set a PIN first. A parent PIN protects app blocking rules from being changed or removed, and rules cannot be added until a PIN is set.</string>
+    <string name="app_blocking_empty">No app rules yet. Add a rule to pause an app during a scheduled window.</string>
+    <string name="app_blocking_add">Add app rule</string>
+    <string name="app_blocking_edit">Edit app rule</string>
+    <string name="app_blocking_choose">Choose an app</string>
+    <string name="app_blocking_no_apps">No apps available</string>
+    <string name="app_blocking_invalid_time">Start and end times must be different</string>
+    <string name="app_blocking_invalid_days">Select at least one day</string>
+    <string name="app_blocking_alarm_warning">Exact alarms are not allowed, so app blocking may start or stop late and miss scheduled windows.</string>
+    <string name="app_blocking_alarm_settings">Open alarm settings</string>
+    <string name="app_blocking_failures">Android could not block these apps: %1$s</string>
+    <string name="app_blocking_back">Back</string>
+    <string name="app_blocking_overnight">Ends the next day</string>
+
+    <!-- Shared schedule controls -->
+    <string name="schedule_start">Start</string>
+    <string name="schedule_end">End</string>
+    <string name="schedule_start_time">Start time</string>
+    <string name="schedule_end_time">End time</string>
+    <string name="schedule_days">Days</string>
+
 </resources>

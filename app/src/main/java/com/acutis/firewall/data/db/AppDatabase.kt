@@ -4,19 +4,21 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.acutis.firewall.data.db.entities.AppBlockRule
 import com.acutis.firewall.data.db.entities.BlockedSite
 import com.acutis.firewall.data.db.entities.CustomBlocklist
 import com.acutis.firewall.data.db.entities.TimeRule
 
 @Database(
-    entities = [BlockedSite::class, TimeRule::class, CustomBlocklist::class],
-    version = 4,
+    entities = [BlockedSite::class, TimeRule::class, CustomBlocklist::class, AppBlockRule::class],
+    version = 5,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun blockedSiteDao(): BlockedSiteDao
     abstract fun timeRuleDao(): TimeRuleDao
     abstract fun customBlocklistDao(): CustomBlocklistDao
+    abstract fun appBlockRuleDao(): AppBlockRuleDao
 
     companion object {
         val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -47,6 +49,23 @@ abstract class AppDatabase : RoomDatabase() {
             override fun migrate(database: SupportSQLiteDatabase) {
                 // Add customListId column to time_rules
                 database.execSQL("ALTER TABLE time_rules ADD COLUMN customListId INTEGER DEFAULT NULL")
+            }
+        }
+
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("""
+                    CREATE TABLE IF NOT EXISTS app_block_rules (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        packageName TEXT NOT NULL,
+                        startHour INTEGER NOT NULL,
+                        startMinute INTEGER NOT NULL,
+                        endHour INTEGER NOT NULL,
+                        endMinute INTEGER NOT NULL,
+                        daysOfWeek TEXT NOT NULL,
+                        isEnabled INTEGER NOT NULL
+                    )
+                """.trimIndent())
             }
         }
     }

@@ -82,9 +82,9 @@ some parents specifically do not want.
 ## What still gets through
 
 - **A different DNS resolver.** If the child sets **Settings → Network → Private DNS**
-  to a hostname, or turns on Chrome's secure DNS (`chrome://settings/security`), those
-  queries are encrypted and skip the filter. Turn both off, and note that they can be
-  turned back on without the PIN on most phones.
+  to a custom resolver outside the blocked public providers, or turns on Chrome's secure
+  DNS (`chrome://settings/security`), those queries are encrypted and skip the filter.
+  Turn both off, and note that they can be turned back on without the PIN on most phones.
 - **A different VPN.** Android allows one VPN at a time. Another VPN app takes over from
   Acutis Firewall and filtering stops.
 - **Mobile data with a proxy, or a hotspot from another phone.** DNS filtering is
