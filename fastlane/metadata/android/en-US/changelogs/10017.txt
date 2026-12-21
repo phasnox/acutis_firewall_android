@@ -1,0 +1,3 @@
+• Optional Device Owner mode: block selected apps on a schedule, with a PIN and no VPN required during app blocking
+• Block well-known encrypted DNS (DoH/DoT) hostnames and route more public DNS providers, including AdGuard, CleanBrowsing, NextDNS, Control D and regional resolvers
+• App blocking setup requires a factory reset or a fresh device; regular DNS filtering is unchanged
