@@ -80,6 +80,20 @@
     <string name="dns_server_dialog_title">Niestandardowy serwer DNS</string>
     <string name="dns_server_hint">IPv4 lub IPv6. Pozostaw puste, aby używać automatycznego DNS.</string>
     <string name="dns_server_invalid">Wprowadź prawidłowy adres IPv4 lub IPv6</string>
+    
+    <!-- Apps kept out of the VPN -->
+    <string name="excluded_apps">Wykluczone aplikacje</string>
+    <plurals name="excluded_apps_summary">
+        <item quantity="one">%1$d aplikacja omija VPN</item>
+        <item quantity="few">%1$d aplikacje omijają VPN</item>
+        <item quantity="many">%1$d aplikacji omija VPN</item>
+        <item quantity="other">%1$d aplikacji omija VPN</item>
+    </plurals>
+    <string name="excluded_apps_warning">Wykluczone aplikacje łączą się poza VPN, więc ich zapytania DNS nie są filtrowane, a reguły czasowe ich nie dotyczą. Wykluczaj tylko te aplikacje, które przestają działać przy włączonej zaporze, np. bezprzewodowy Android Auto. Nigdy nie wykluczaj przeglądarki.</string>
+    <string name="excluded_apps_always">Zawsze wykluczone</string>
+    <string name="excluded_apps_add">Dodaj aplikację</string>
+    <string name="excluded_apps_add_item">Dodaj</string>
+    <string name="excluded_apps_remove_item">Usuń</string>
 
     <!-- What the filter can and cannot reach -->
     <string name="filtering_limits_title">Zakres filtrowania</string>
