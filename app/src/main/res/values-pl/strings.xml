@@ -46,10 +46,10 @@
 
     <!-- Uninstall protection -->
     <string name="device_admin_label">Ochrona przed odinstalowaniem Acutis Firewall</string>
-    <string name="device_admin_description">Blokuje odinstalowanie aplikacji Acutis Firewall, gdy jest ona aktywna. Wyłączenie jej w Ustawieniach powoduje wygenerowanie alertu w Acutis Firewall. Aplikacja Acutis Firewall nie korzysta z żadnych innych funkcji administracji urządzeniem.</string>
+    <string name="device_admin_description">Uniemożliwia odinstalowanie aplikacji Acutis Firewall, gdy jest ona aktywna. Wyłączenie tej opcji w Ustawieniach spowoduje wyświetlenie alertu w Acutis Firewall. Jako zwykły administrator urządzenia, Acutis Firewall nie korzysta z żadnych innych uprawnień administracyjnych. Po skonfigurowaniu jako Właściciel urządzenia, aplikacja wstrzymuje również wybrane przez Ciebie programy podczas zaplanowanych okresów blokowania.</string>
     <string name="uninstall_protection">Ochrona przed odinstalowaniem</string>
     <string name="uninstall_protection_summary">Blokuj odinstalowanie tej aplikacji</string>
-    <string name="uninstall_protection_explanation">Acutis Firewall wymaga uprawnień administratora urządzenia, aby system Android blokował jej odinstalowanie. Aby ją usunąć, wyłącz tę opcję w Acutis Firewall przy użyciu kodu PIN. Funkcja ta nie zablokuje ekranu, nie zmieni hasła ani nie usunie żadnych danych.</string>
+    <string name="uninstall_protection_explanation">Acutis Firewall wymaga uprawnień administratora urządzenia, aby system Android blokował możliwość odinstalowania aplikacji. Po skonfigurowaniu jako Właściciel urządzenia, aplikacja wstrzymuje również wybrane przez Ciebie programy podczas zaplanowanych okresów blokowania. Aby usunąć tę ochronę, wyłącz ją w aplikacji Acutis Firewall za pomocą kodu PIN. Aplikacja nie zablokuje ekranu, nie zmieni hasła ani nie usunie żadnych danych.</string>
     <string name="uninstall_protection_needs_pin_title">Najpierw ustaw kod PIN</string>
     <string name="uninstall_protection_needs_pin_message">Ochrona przed odinstalowaniem jest odblokowywana kodem PIN rodzica. Ustaw kod PIN przed włączeniem tej funkcji.</string>
     <string name="uninstall_protection_disable_warning">Usunięcie tej opcji pozwoli na odinstalowanie Acutis Firewall, a rodzic zostanie o tym powiadomiony. Aby zrobić to poprawnie, otwórz Acutis Firewall i wprowadź kod PIN rodzica w Ustawieniach.</string>
@@ -97,5 +97,36 @@
 
     <!-- What the filter can and cannot reach -->
     <string name="filtering_limits_title">Zakres filtrowania</string>
-    <string name="filtering_limits_body">Acutis filtruje zapytania DNS wysyłane do domyślnego serwera DNS telefonu oraz do dobrze znanych publicznych serwerów DNS. Aplikacja, która używa własnego szyfrowanego serwera DNS (DNS over HTTPS lub TLS) lub łączy się z wpisanym na stałe adresem IP, nie jest filtrowana. Wyłącz prywatną sieć DNS w Androidzie i bezpieczny DNS w Chrome, aby przeglądarki pozostały objęte filtrowaniem.</string>
+    <string name="filtering_limits_body">Acutis filtruje zapytania DNS wysyłane do resolvera telefonu oraz znanych publicznych serwerów i blokuje ich zaszyfrowane nazwy hostów DNS. Aplikacja korzystająca z niestandardowego szyfrowanego resolvera (DNS przez HTTPS lub TLS) pod innym adresem lub łącząca się ze stałym adresem IP nie jest filtrowana. Wyłącz Prywatny DNS w systemie Android oraz Bezpieczny DNS w przeglądarce Chrome, aby objąć ochroną przeglądarki.</string>
+
+    <!-- Scheduled app blocking (Device Owner) -->
+    <string name="app_blocking">Blokowanie aplikacji</string>
+    <string name="app_blocking_summary">Wstrzymuj wybrane aplikacje według harmonogramu</string>
+    <string name="app_blocking_owner_required">Wymaga trybu Właściciela urządzenia</string>
+    <string name="app_blocking_disable_failed">Nie udało się wyłączyć ochrony przed odinstalowaniem. Spróbuj ponownie w Acutis Firewall.</string>
+    <string name="app_blocking_owner_info">Harmonogram blokowania aplikacji wymaga trybu Właściciela urządzenia, który konfiguruje się na urządzeniu świeżo po przywróceniu ustawień fabrycznych, bez dodanych kont. Dopóki Acutis Firewall nie jest Właścicielem urządzenia, reguły są zapisywane, ale nie są egzekwowane.</string>
+    <string name="app_blocking_command" translatable="false">adb shell dpm set-device-owner com.acutis.firewall/.admin.UninstallProtectionAdminReceiver</string>
+    <string name="app_blocking_guide">Instrukcja konfiguracji Właściciela urządzenia</string>
+    <string name="app_blocking_guide_url" translatable="false">https://acutis.castillo.sh/uninstall-protection</string>
+    <string name="app_blocking_pin_info">Najpierw ustaw kod PIN. Kod PIN rodzica chroni reguły blokowania aplikacji przed zmianą lub usunięciem – nie można dodawać reguł przed jego ustawieniem.</string>
+    <string name="app_blocking_empty">Brak reguł dla aplikacji. Dodaj regułę, aby wstrzymywać aplikację w zaplanowanym przedziale czasowym.</string>
+    <string name="app_blocking_add">Dodaj regułę aplikacji</string>
+    <string name="app_blocking_edit">Edytuj regułę aplikacji</string>
+    <string name="app_blocking_choose">Wybierz aplikację</string>
+    <string name="app_blocking_no_apps">Brak dostępnych aplikacji</string>
+    <string name="app_blocking_invalid_time">Czas rozpoczęcia i zakończenia musi być różny</string>
+    <string name="app_blocking_invalid_days">Wybierz co najmniej jeden dzień</string>
+    <string name="app_blocking_alarm_warning">Dokładne alarmy nie są dozwolone, dlatego blokowanie aplikacji może rozpoczynać się lub kończyć z opóźnieniem oraz pomijać zaplanowane okna czasowe.</string>
+    <string name="app_blocking_alarm_settings">Otwórz ustawienia alarmów</string>
+    <string name="app_blocking_failures">System Android nie mógł zablokować tych aplikacji: %1$s</string>
+    <string name="app_blocking_back">Wstecz</string>
+    <string name="app_blocking_overnight">Kończy się następnego dnia</string>
+
+    <!-- Shared schedule controls -->
+    <string name="schedule_start">Początek</string>
+    <string name="schedule_end">Koniec</string>
+    <string name="schedule_start_time">Godzina rozpoczęcia</string>
+    <string name="schedule_end_time">Godzina zakończenia</string>
+    <string name="schedule_days">Dni</string>
+
 </resources>
