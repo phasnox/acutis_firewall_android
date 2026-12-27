@@ -73,6 +73,42 @@ class BlocklistDownloaderTest {
     }
 
     @Test
+    fun `plain domain lists are parsed like hosts files`() = runTest {
+        coEvery { dao.replaceCategory(BlockCategory.MALWARE, any()) } just Runs
+        val url = "https://example.test/domains.txt"
+        val fetcher = linesFetcher(
+            mapOf(
+                url to listOf(
+                    "# NetAPI.com - currently compromised URLs (2026-12-11).",
+                    "phish-one.example",
+                    "Phish-Two.Example",
+                    "",
+                    "phish-one.example" // duplicate
+                )
+            )
+        )
+
+        val result = downloader(fetcher)
+            .downloadAndSaveBlocklist(BlockCategory.MALWARE, urls = listOf(url))
+
+        assertThat(result.success).isTrue()
+        assertThat(result.domainsAdded).isEqualTo(2)
+        coVerify {
+            dao.replaceCategory(BlockCategory.MALWARE, withArg<List<BlockedSite>> { sites ->
+                assertThat(sites.map { it.domain })
+                    .containsExactly("phish-one.example", "phish-two.example")
+            })
+        }
+    }
+
+    @Test
+    fun `malware category reads every malware source`() {
+        assertThat(BlocklistDownloader.MALWARE_LISTS)
+            .contains("https://netapi.com/api2/netapi-compromised-domains-short.txt")
+        assertThat(BlocklistDownloader.MALWARE_LISTS.toSet()).hasSize(BlocklistDownloader.MALWARE_LISTS.size)
+    }
+
+    @Test
     fun `all sources failing leaves existing data untouched`() = runTest {
         val urlA = "https://a.test/hosts"
         val urlB = "https://b.test/hosts"
