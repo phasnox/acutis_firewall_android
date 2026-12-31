@@ -124,4 +124,125 @@
     <string name="schedule_end_time">结束时间</string>
     <string name="schedule_days">星期</string>
 
+    <!-- Shared actions -->
+    <string name="ok">确定</string>
+    <string name="action_back">返回</string>
+    <string name="action_backspace">退格</string>
+    <string name="add">添加</string>
+    <string name="download_failed">下载失败</string>
+
+    <!-- Home -->
+    <string name="home_download_prompt_title">下载屏蔽列表？</string>
+    <string name="home_download_prompt_message">Acutis Firewall 使用托管在 GitHub 上的规则列表来屏蔽域名。立即下载以开始过滤，或跳过并稍后在“已屏蔽的网站”中启用类别。</string>
+    <string name="home_download_prompt_confirm">下载</string>
+    <string name="home_download_prompt_dismiss">暂不</string>
+    <string name="home_lockdown_title">检测到 VPN 锁定模式</string>
+    <string name="home_lockdown_message">设备设置中已开启“未使用 VPN 时阻止连接”。Acutis Firewall 仅过滤 DNS 流量，其他连接可能会被阻止。\n\n请在 VPN 设置中关闭“未使用 VPN 时阻止连接”以解决此问题。</string>
+    <string name="home_lockdown_open_settings">打开 VPN 设置</string>
+    <string name="home_activating">正在开启…</string>
+    <string name="home_deactivating">正在关闭…</string>
+    <string name="home_update_blocklists">更新屏蔽列表</string>
+    <string name="home_tap_shield_enable">点击盾牌开启保护</string>
+    <string name="home_tap_shield_disable">点击盾牌关闭保护</string>
+    <string name="home_protection_enabled">保护已开启</string>
+    <string name="home_protection_disabled">保护已关闭</string>
+    <string name="home_status_setting_up">正在设置屏蔽列表…</string>
+    <string name="home_status_updating">正在更新屏蔽列表…</string>
+    <string name="home_status_downloading">正在下载 %1$s 的过滤规则…</string>
+    <string name="home_result_title_nothing">无需更新</string>
+    <string name="home_result_title_failed">更新失败</string>
+    <string name="home_result_title_incomplete">更新未完成</string>
+    <string name="home_result_title_complete">更新完成</string>
+    <string name="home_result_title_start_refused">无法启动防火墙</string>
+    <string name="home_result_message_nothing">所有类别均已禁用。请在“已屏蔽的网站”中启用类别以下载其规则。</string>
+    <string name="home_result_message_downloaded">已下载 %1$d 个域名</string>
+    <string name="home_result_message_failed_header">失败：</string>
+    <string name="home_result_message_start_refused">Android 拒绝启动防火墙服务（%1$s）。请重试。</string>
+    <string name="home_result_message_error">下载屏蔽列表时出错：%1$s</string>
+    <string name="home_result_line">%1$s：%2$s</string>
+
+    <!-- Settings -->
+    <string name="settings_download_complete_title">下载完成</string>
+    <string name="settings_section_blocklists">屏蔽列表</string>
+    <string name="settings_download_blocklists">下载屏蔽列表</string>
+    <string name="settings_download_blocklists_description">从在线来源下载最新的屏蔽列表</string>
+    <string name="settings_section_security">安全</string>
+    <string name="settings_pin_description">更改设置需要 PIN 码</string>
+    <string name="settings_change_pin_description">更新你的安全 PIN 码</string>
+    <string name="settings_section_startup">启动</string>
+    <string name="settings_auto_start">开机自动启动</string>
+    <string name="settings_auto_start_description">设备开机时启动防火墙</string>
+    <string name="settings_section_about">关于</string>
+    <string name="settings_version">版本</string>
+    <string name="settings_app_name">应用名称</string>
+    <string name="settings_blocklist_sources">屏蔽列表来源：StevenBlack/hosts、URLhaus</string>
+    <string name="settings_downloading_list">正在下载 %1$s 列表…</string>
+    <string name="settings_download_result">已下载 %1$d 个域名\n%2$s</string>
+
+    <!-- Blocked sites -->
+    <string name="blocklist_download_failed_title">下载失败</string>
+    <string name="blocklist_download_failed_message">无法下载 %1$s 屏蔽列表。\n\n%2$s\n\n该类别已启用，但目前没有规则。请点击首页的“更新屏蔽列表”重试。</string>
+    <string name="blocklist_adult_description">屏蔽成人和色情网站</string>
+    <string name="blocklist_malware_description">屏蔽已知的恶意软件和网络钓鱼网站</string>
+    <string name="blocklist_gambling_description">屏蔽赌博和博彩网站</string>
+    <string name="blocklist_social_media_description">屏蔽社交媒体平台</string>
+    <string name="blocklist_no_custom_lists">尚未创建自定义列表。\n点击 + 创建列表。</string>
+    <string name="blocklist_add_list">添加列表</string>
+    <string name="blocklist_downloading">正在下载…</string>
+    <plurals name="blocklist_sites_count">
+        <item quantity="other">%1$d 个网站</item>
+    </plurals>
+    <string name="category_adult">成人</string>
+    <string name="category_malware">恶意软件</string>
+    <string name="category_gambling">赌博</string>
+    <string name="category_social">社交</string>
+    <string name="category_custom">自定义</string>
+    <string name="list_create_title">创建列表</string>
+    <string name="list_name_label">列表名称</string>
+    <string name="list_name_placeholder">例如：工作时容易分心的网站</string>
+    <string name="list_description_label">描述（可选）</string>
+    <string name="list_description_placeholder">例如：工作期间要屏蔽的网站</string>
+    <string name="list_create_action">创建</string>
+    <string name="domain_label">域名</string>
+    <string name="list_loading">正在加载…</string>
+    <string name="list_not_found">未找到列表</string>
+    <string name="list_add_domain">添加域名</string>
+    <string name="list_no_domains">此列表中没有域名。\n点击 + 添加域名。</string>
+    <plurals name="list_domain_count">
+        <item quantity="other">此列表中有 %1$d 个域名</item>
+    </plurals>
+
+    <!-- Time rules -->
+    <string name="time_rules_add_rule">添加规则</string>
+    <string name="time_rules_empty">尚未设置时间规则。\n点击 + 创建规则。</string>
+    <string name="time_rules_edit_title">编辑规则</string>
+    <string name="time_rules_add_title">添加规则</string>
+    <string name="time_rules_apply_to">应用于</string>
+    <string name="time_rules_category_label">类别</string>
+    <string name="time_rules_custom_list_label">自定义列表</string>
+    <string name="time_rules_select_category">选择类别</string>
+    <string name="time_rules_select_list">选择列表</string>
+    <string name="time_rules_no_custom_lists">没有可用的自定义列表。请先创建自定义列表。</string>
+    <string name="time_rules_action">操作</string>
+    <string name="time_rules_rule_type">规则类型</string>
+    <string name="time_rules_daily_limit_value">每日限额：%1$d 分钟</string>
+    <string name="time_rules_target_category">类别：%1$s</string>
+    <string name="time_rules_target_list">列表：%1$s</string>
+    <string name="time_rules_unknown_list">未知列表</string>
+    <string name="time_rules_all_sites">所有网站</string>
+    <string name="time_rules_description_daily_limit">每天 %2$d 分钟内 %1$s</string>
+    <string name="time_rules_description_schedule">%1$s，%2$s 至 %3$s</string>
+    <string name="time_rules_every_day">每天</string>
+    <string name="time_rules_weekdays">工作日</string>
+    <string name="time_rules_weekends">周末</string>
+    <string name="action_block">屏蔽</string>
+    <string name="action_allow">允许</string>
+
+    <!-- Notifications -->
+    <string name="warning_channel_name">防火墙警告</string>
+    <string name="warning_channel_description">有关防火墙配置的重要警告</string>
+    <string name="lockdown_notification_title">检测到 VPN 锁定模式</string>
+    <string name="lockdown_notification_text">“未使用 VPN 时阻止连接”已开启。这可能会导致网络问题。</string>
+    <string name="lockdown_notification_big_text">设备设置中已开启“未使用 VPN 时阻止连接”。Acutis Firewall 仅过滤 DNS 流量，其他连接可能会被阻止。点击打开 VPN 设置并关闭此选项。</string>
+
 </resources>

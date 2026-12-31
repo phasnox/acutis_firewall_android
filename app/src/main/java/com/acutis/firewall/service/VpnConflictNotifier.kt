@@ -69,10 +69,10 @@ internal object VpnConflictNotifier {
     private fun ensureChannel(context: Context) {
         val channel = NotificationChannel(
             WARNING_CHANNEL_ID,
-            "Firewall Warnings",
+            context.getString(R.string.warning_channel_name),
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Important warnings about firewall configuration"
+            description = context.getString(R.string.warning_channel_description)
         }
         context.getSystemService(NotificationManager::class.java)
             .createNotificationChannel(channel)

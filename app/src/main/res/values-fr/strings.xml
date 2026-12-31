@@ -126,4 +126,129 @@
     <string name="schedule_end_time">Heure de fin</string>
     <string name="schedule_days">Jours</string>
 
+    <!-- Shared actions -->
+    <string name="ok">OK</string>
+    <string name="action_back">Retour</string>
+    <string name="action_backspace">Retour arrière</string>
+    <string name="add">Ajouter</string>
+    <string name="download_failed">échec du téléchargement</string>
+
+    <!-- Home -->
+    <string name="home_download_prompt_title">Télécharger les listes de blocage ?</string>
+    <string name="home_download_prompt_message">Acutis Firewall bloque les domaines à l’aide de listes de règles hébergées sur GitHub. Téléchargez-les maintenant pour commencer le filtrage, ou ignorez cette étape et activez des catégories plus tard dans Sites bloqués.</string>
+    <string name="home_download_prompt_confirm">Télécharger</string>
+    <string name="home_download_prompt_dismiss">Plus tard</string>
+    <string name="home_lockdown_title">Mode verrouillage VPN détecté</string>
+    <string name="home_lockdown_message">L’option “Bloquer les connexions sans VPN” est activée dans les paramètres de votre appareil. Acutis Firewall ne filtre que le trafic DNS, les autres connexions peuvent donc être bloquées.\n\nDésactivez “Bloquer les connexions sans VPN” dans les paramètres VPN pour résoudre ce problème.</string>
+    <string name="home_lockdown_open_settings">Ouvrir les paramètres VPN</string>
+    <string name="home_activating">Activation...</string>
+    <string name="home_deactivating">Désactivation...</string>
+    <string name="home_update_blocklists">Mettre à jour les listes de blocage</string>
+    <string name="home_tap_shield_enable">Appuyez sur le bouclier pour activer la protection</string>
+    <string name="home_tap_shield_disable">Appuyez sur le bouclier pour désactiver la protection</string>
+    <string name="home_protection_enabled">Protection activée</string>
+    <string name="home_protection_disabled">Protection désactivée</string>
+    <string name="home_status_setting_up">Configuration des listes de blocage...</string>
+    <string name="home_status_updating">Mise à jour des listes de blocage...</string>
+    <string name="home_status_downloading">Téléchargement du filtre pour %1$s...</string>
+    <string name="home_result_title_nothing">Rien à mettre à jour</string>
+    <string name="home_result_title_failed">Échec de la mise à jour</string>
+    <string name="home_result_title_incomplete">Mise à jour incomplète</string>
+    <string name="home_result_title_complete">Mise à jour terminée</string>
+    <string name="home_result_title_start_refused">Impossible de démarrer le pare-feu</string>
+    <string name="home_result_message_nothing">Toutes les catégories sont désactivées. Activez une catégorie dans Sites bloqués pour télécharger ses règles.</string>
+    <string name="home_result_message_downloaded">%1$d domaines téléchargés</string>
+    <string name="home_result_message_failed_header">Échecs :</string>
+    <string name="home_result_message_start_refused">Android a refusé de démarrer le service du pare-feu (%1$s). Veuillez réessayer.</string>
+    <string name="home_result_message_error">Erreur lors du téléchargement des listes de blocage : %1$s</string>
+    <string name="home_result_line">%1$s : %2$s</string>
+
+    <!-- Settings -->
+    <string name="settings_download_complete_title">Téléchargement terminé</string>
+    <string name="settings_section_blocklists">Listes de blocage</string>
+    <string name="settings_download_blocklists">Télécharger les listes de blocage</string>
+    <string name="settings_download_blocklists_description">Télécharger les dernières listes de blocage depuis des sources en ligne</string>
+    <string name="settings_section_security">Sécurité</string>
+    <string name="settings_pin_description">Exiger un code PIN pour modifier les paramètres</string>
+    <string name="settings_change_pin_description">Mettre à jour votre code PIN de sécurité</string>
+    <string name="settings_section_startup">Démarrage</string>
+    <string name="settings_auto_start">Démarrage automatique</string>
+    <string name="settings_auto_start_description">Démarrer le pare-feu au démarrage de l’appareil</string>
+    <string name="settings_section_about">À propos</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_app_name">Nom de l’application</string>
+    <string name="settings_blocklist_sources">Sources des listes de blocage : StevenBlack/hosts, URLhaus</string>
+    <string name="settings_downloading_list">Téléchargement de la liste %1$s...</string>
+    <string name="settings_download_result">%1$d domaines téléchargés\n%2$s</string>
+
+    <!-- Blocked sites -->
+    <string name="blocklist_download_failed_title">Échec du téléchargement</string>
+    <string name="blocklist_download_failed_message">Impossible de télécharger la liste de blocage %1$s.\n\n%2$s\n\nLa catégorie est activée mais ne contient actuellement aucune règle. Appuyez sur “Mettre à jour les listes de blocage” sur l’écran d’accueil pour réessayer.</string>
+    <string name="blocklist_adult_description">Bloquer les sites pour adultes et pornographiques</string>
+    <string name="blocklist_malware_description">Bloquer les sites connus pour héberger des logiciels malveillants et de l’hameçonnage</string>
+    <string name="blocklist_gambling_description">Bloquer les sites de jeux d’argent et de paris</string>
+    <string name="blocklist_social_media_description">Bloquer les plateformes de réseaux sociaux</string>
+    <string name="blocklist_no_custom_lists">Aucune liste personnalisée créée.\nAppuyez sur + pour créer une liste.</string>
+    <string name="blocklist_add_list">Ajouter une liste</string>
+    <string name="blocklist_downloading">Téléchargement...</string>
+    <plurals name="blocklist_sites_count">
+        <item quantity="one">%1$d site</item>
+        <item quantity="many">Sites : %1$d</item>
+        <item quantity="other">%1$d sites</item>
+    </plurals>
+    <string name="category_adult">Adultes</string>
+    <string name="category_malware">Logiciels malveillants</string>
+    <string name="category_gambling">Jeux d’argent</string>
+    <string name="category_social">Réseaux sociaux</string>
+    <string name="category_custom">Personnalisé</string>
+    <string name="list_create_title">Créer une liste</string>
+    <string name="list_name_label">Nom de la liste</string>
+    <string name="list_name_placeholder">ex. : Distractions au travail</string>
+    <string name="list_description_label">Description (facultatif)</string>
+    <string name="list_description_placeholder">ex. : Sites à bloquer pendant le travail</string>
+    <string name="list_create_action">Créer</string>
+    <string name="domain_label">Domaine</string>
+    <string name="list_loading">Chargement...</string>
+    <string name="list_not_found">Liste introuvable</string>
+    <string name="list_add_domain">Ajouter un domaine</string>
+    <string name="list_no_domains">Aucun domaine dans cette liste.\nAppuyez sur + pour ajouter un domaine.</string>
+    <plurals name="list_domain_count">
+        <item quantity="one">%1$d domaine dans cette liste</item>
+        <item quantity="many">Domaines dans cette liste : %1$d</item>
+        <item quantity="other">%1$d domaines dans cette liste</item>
+    </plurals>
+
+    <!-- Time rules -->
+    <string name="time_rules_add_rule">Ajouter une règle</string>
+    <string name="time_rules_empty">Aucune règle horaire définie.\nAppuyez sur + pour créer une règle.</string>
+    <string name="time_rules_edit_title">Modifier la règle</string>
+    <string name="time_rules_add_title">Ajouter une règle</string>
+    <string name="time_rules_apply_to">Appliquer à</string>
+    <string name="time_rules_category_label">Catégorie</string>
+    <string name="time_rules_custom_list_label">Liste personnalisée</string>
+    <string name="time_rules_select_category">Sélectionnez une catégorie</string>
+    <string name="time_rules_select_list">Sélectionnez une liste</string>
+    <string name="time_rules_no_custom_lists">Aucune liste personnalisée disponible. Créez d’abord une liste personnalisée.</string>
+    <string name="time_rules_action">Action</string>
+    <string name="time_rules_rule_type">Type de règle</string>
+    <string name="time_rules_daily_limit_value">Limite quotidienne : %1$d minutes</string>
+    <string name="time_rules_target_category">Catégorie : %1$s</string>
+    <string name="time_rules_target_list">Liste : %1$s</string>
+    <string name="time_rules_unknown_list">Liste inconnue</string>
+    <string name="time_rules_all_sites">Tous les sites</string>
+    <string name="time_rules_description_daily_limit">%1$s pendant %2$d min/jour</string>
+    <string name="time_rules_description_schedule">%1$s de %2$s à %3$s</string>
+    <string name="time_rules_every_day">Tous les jours</string>
+    <string name="time_rules_weekdays">Jours de semaine</string>
+    <string name="time_rules_weekends">Week-end</string>
+    <string name="action_block">Bloquer</string>
+    <string name="action_allow">Autoriser</string>
+
+    <!-- Notifications -->
+    <string name="warning_channel_name">Avertissements du pare-feu</string>
+    <string name="warning_channel_description">Avertissements importants concernant la configuration du pare-feu</string>
+    <string name="lockdown_notification_title">Mode verrouillage VPN détecté</string>
+    <string name="lockdown_notification_text">L’option “Bloquer les connexions sans VPN” est activée. Cela peut provoquer des problèmes de connexion Internet.</string>
+    <string name="lockdown_notification_big_text">L’option “Bloquer les connexions sans VPN” est activée dans les paramètres de votre appareil. Acutis Firewall ne filtre que le trafic DNS, les autres connexions peuvent donc être bloquées. Appuyez pour ouvrir les paramètres VPN et désactiver cette option.</string>
+
 </resources>

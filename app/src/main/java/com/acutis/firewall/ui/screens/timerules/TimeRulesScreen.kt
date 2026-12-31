@@ -13,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -26,6 +27,11 @@ import com.acutis.firewall.data.db.entities.TimeRuleAction
 import com.acutis.firewall.ui.components.DaySelector
 import com.acutis.firewall.ui.components.PinDialog
 import com.acutis.firewall.ui.components.ScheduleTimeSelector
+import com.acutis.firewall.ui.components.formatScheduleTime
+import com.acutis.firewall.ui.screens.categoryLabel
+import java.time.DayOfWeek
+import java.time.format.TextStyle
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,14 +67,20 @@ fun TimeRulesScreen(
                 title = { Text(stringResource(R.string.time_rules)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.action_back)
+                        )
                     }
                 }
             )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = viewModel::showAddDialog) {
-                Icon(Icons.Default.Add, contentDescription = "Add rule")
+                Icon(
+                    Icons.Default.Add,
+                    contentDescription = stringResource(R.string.time_rules_add_rule)
+                )
             }
         }
     ) { padding ->
@@ -89,7 +101,7 @@ fun TimeRulesScreen(
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        text = "No time rules set.\nTap + to create a rule.",
+                        text = stringResource(R.string.time_rules_empty),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
@@ -127,12 +139,14 @@ private fun TimeRuleItem(
 ) {
     val targetName = when {
         rule.domain != null -> rule.domain
-        rule.category != null -> "Category: ${categoryLabel(rule.category)}"
+        rule.category != null ->
+            stringResource(R.string.time_rules_target_category, categoryLabel(rule.category))
         rule.customListId != null -> {
-            val listName = customLists.find { it.id == rule.customListId }?.name ?: "Unknown List"
-            "List: $listName"
+            val listName = customLists.find { it.id == rule.customListId }?.name
+                ?: stringResource(R.string.time_rules_unknown_list)
+            stringResource(R.string.time_rules_target_list, listName)
         }
-        else -> "All sites"
+        else -> stringResource(R.string.time_rules_all_sites)
     }
 
     Card(
@@ -171,7 +185,7 @@ private fun TimeRuleItem(
             IconButton(onClick = onDelete) {
                 Icon(
                     imageVector = Icons.Default.Delete,
-                    contentDescription = "Delete",
+                    contentDescription = stringResource(R.string.delete),
                     tint = MaterialTheme.colorScheme.error
                 )
             }
@@ -184,42 +198,42 @@ private fun TimeRuleItem(
 }
 
 @Composable
-private fun categoryLabel(category: BlockCategory): String = stringResource(
-    when (category) {
-        BlockCategory.ADULT -> R.string.adult_content
-        BlockCategory.MALWARE -> R.string.malware
-        BlockCategory.GAMBLING -> R.string.gambling
-        BlockCategory.SOCIAL_MEDIA -> R.string.social_media
-        BlockCategory.CUSTOM -> R.string.custom_blocklist
-    }
+private fun actionLabel(action: TimeRuleAction): String = stringResource(
+    if (action == TimeRuleAction.BLOCK) R.string.action_block else R.string.action_allow
 )
 
+@Composable
 private fun buildRuleDescription(rule: TimeRule): String {
-    val action = if (rule.action == TimeRuleAction.BLOCK) "Block" else "Allow"
+    val action = actionLabel(rule.action)
 
-    return if (rule.dailyLimitMinutes != null) {
-        "$action for ${rule.dailyLimitMinutes} min/day"
-    } else if (rule.startHour != null && rule.endHour != null) {
-        val startTime = String.format("%02d:%02d", rule.startHour, rule.startMinute ?: 0)
-        val endTime = String.format("%02d:%02d", rule.endHour, rule.endMinute ?: 0)
-        "$action from $startTime to $endTime"
-    } else {
-        action
+    return when {
+        rule.dailyLimitMinutes != null -> stringResource(
+            R.string.time_rules_description_daily_limit,
+            action,
+            rule.dailyLimitMinutes
+        )
+        rule.startHour != null && rule.endHour != null -> stringResource(
+            R.string.time_rules_description_schedule,
+            action,
+            formatScheduleTime(rule.startHour, rule.startMinute ?: 0),
+            formatScheduleTime(rule.endHour, rule.endMinute ?: 0)
+        )
+        else -> action
     }
 }
 
+@Composable
 private fun formatDaysOfWeek(daysStr: String): String {
     val days = daysStr.split(",").mapNotNull { it.toIntOrNull() }
-    val dayNames = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+    val locale = LocalConfiguration.current.locales[0]
 
-    return if (days.size == 7) {
-        "Every day"
-    } else if (days == listOf(1, 2, 3, 4, 5)) {
-        "Weekdays"
-    } else if (days == listOf(6, 7)) {
-        "Weekends"
-    } else {
-        days.map { dayNames.getOrNull(it - 1) ?: "" }.joinToString(", ")
+    return when {
+        days.size == 7 -> stringResource(R.string.time_rules_every_day)
+        days == listOf(1, 2, 3, 4, 5) -> stringResource(R.string.time_rules_weekdays)
+        days == listOf(6, 7) -> stringResource(R.string.time_rules_weekends)
+        else -> days.joinToString(", ") { isoDay ->
+            DayOfWeek.of(isoDay).getDisplayName(TextStyle.SHORT, locale)
+        }
     }
 }
 
@@ -239,12 +253,19 @@ private fun AddEditRuleDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text(if (isEditing) "Edit Rule" else "Add Rule")
+            Text(
+                stringResource(
+                    if (isEditing) R.string.time_rules_edit_title else R.string.time_rules_add_title
+                )
+            )
         },
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 // Target type selection
-                Text("Apply to", style = MaterialTheme.typography.labelMedium)
+                Text(
+                    stringResource(R.string.time_rules_apply_to),
+                    style = MaterialTheme.typography.labelMedium
+                )
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -266,11 +287,13 @@ private fun AddEditRuleDialog(
                                 onClick = null
                             )
                             Text(
-                                text = when (targetType) {
-                                    TargetType.DOMAIN -> "Domain"
-                                    TargetType.PRESET_CATEGORY -> "Category"
-                                    TargetType.CUSTOM_LIST -> "Custom List"
-                                },
+                                text = stringResource(
+                                    when (targetType) {
+                                        TargetType.DOMAIN -> R.string.domain_label
+                                        TargetType.PRESET_CATEGORY -> R.string.time_rules_category_label
+                                        TargetType.CUSTOM_LIST -> R.string.time_rules_custom_list_label
+                                    }
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 modifier = Modifier.padding(start = 2.dp)
                             )
@@ -286,7 +309,7 @@ private fun AddEditRuleDialog(
                         OutlinedTextField(
                             value = data.domain,
                             onValueChange = { onDataChange(data.copy(domain = it)) },
-                            label = { Text("Domain") },
+                            label = { Text(stringResource(R.string.domain_label)) },
                             placeholder = { Text("youtube.com") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
@@ -298,10 +321,11 @@ private fun AddEditRuleDialog(
                             onExpandedChange = { categoryExpanded = it }
                         ) {
                             OutlinedTextField(
-                                value = data.category?.name ?: "Select category",
+                                value = data.category?.let { categoryLabel(it) }
+                                    ?: stringResource(R.string.time_rules_select_category),
                                 onValueChange = {},
                                 readOnly = true,
-                                label = { Text("Category") },
+                                label = { Text(stringResource(R.string.time_rules_category_label)) },
                                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryExpanded) },
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -313,7 +337,7 @@ private fun AddEditRuleDialog(
                             ) {
                                 BlockCategory.entries.forEach { category ->
                                     DropdownMenuItem(
-                                        text = { Text(category.name) },
+                                        text = { Text(categoryLabel(category)) },
                                         onClick = {
                                             onDataChange(data.copy(category = category))
                                             categoryExpanded = false
@@ -326,7 +350,7 @@ private fun AddEditRuleDialog(
                     TargetType.CUSTOM_LIST -> {
                         if (customLists.isEmpty()) {
                             Text(
-                                text = "No custom lists available. Create a custom list first.",
+                                text = stringResource(R.string.time_rules_no_custom_lists),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.error
                             )
@@ -336,12 +360,12 @@ private fun AddEditRuleDialog(
                                 onExpandedChange = { customListExpanded = it }
                             ) {
                                 val selectedListName = customLists.find { it.id == data.customListId }?.name
-                                    ?: "Select list"
+                                    ?: stringResource(R.string.time_rules_select_list)
                                 OutlinedTextField(
                                     value = selectedListName,
                                     onValueChange = {},
                                     readOnly = true,
-                                    label = { Text("Custom List") },
+                                    label = { Text(stringResource(R.string.time_rules_custom_list_label)) },
                                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = customListExpanded) },
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -368,7 +392,10 @@ private fun AddEditRuleDialog(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Text("Action", style = MaterialTheme.typography.labelMedium)
+                Text(
+                    stringResource(R.string.time_rules_action),
+                    style = MaterialTheme.typography.labelMedium
+                )
                 Row(
                     modifier = Modifier.selectableGroup(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -387,14 +414,17 @@ private fun AddEditRuleDialog(
                                 selected = data.action == action,
                                 onClick = null
                             )
-                            Text(action.name, modifier = Modifier.padding(start = 4.dp))
+                            Text(actionLabel(action), modifier = Modifier.padding(start = 4.dp))
                         }
                     }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Text("Rule Type", style = MaterialTheme.typography.labelMedium)
+                Text(
+                    stringResource(R.string.time_rules_rule_type),
+                    style = MaterialTheme.typography.labelMedium
+                )
                 Row(
                     modifier = Modifier.selectableGroup(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -414,7 +444,13 @@ private fun AddEditRuleDialog(
                                 onClick = null
                             )
                             Text(
-                                text = if (type == RuleType.SCHEDULE) "Schedule" else "Daily Limit",
+                                text = stringResource(
+                                    if (type == RuleType.SCHEDULE) {
+                                        R.string.schedule
+                                    } else {
+                                        R.string.daily_limit
+                                    }
+                                ),
                                 modifier = Modifier.padding(start = 4.dp)
                             )
                         }
@@ -439,7 +475,12 @@ private fun AddEditRuleDialog(
                         )
                     }
                     RuleType.DAILY_LIMIT -> {
-                        Text("Daily limit: ${data.dailyLimitMinutes} minutes")
+                        Text(
+                            stringResource(
+                                R.string.time_rules_daily_limit_value,
+                                data.dailyLimitMinutes
+                            )
+                        )
                         Slider(
                             value = data.dailyLimitMinutes.toFloat(),
                             onValueChange = { onDataChange(data.copy(dailyLimitMinutes = it.toInt())) },

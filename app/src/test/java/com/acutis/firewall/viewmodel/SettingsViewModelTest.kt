@@ -380,7 +380,7 @@ class SettingsViewModelTest {
         viewModel.uiState.test {
             val state = awaitItem()
             assertThat(state.isDownloading).isFalse()
-            assertThat(state.lastDownloadResult).contains("1800")
+            assertThat(state.lastDownloadResult!!.totalDomains).isEqualTo(1800)
             cancelAndIgnoreRemainingEvents()
         }
     }

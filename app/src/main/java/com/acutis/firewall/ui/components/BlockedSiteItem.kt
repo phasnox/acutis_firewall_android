@@ -8,7 +8,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.acutis.firewall.R
 import com.acutis.firewall.data.db.entities.BlockCategory
 import com.acutis.firewall.data.db.entities.BlockedSite
 import com.acutis.firewall.ui.theme.FirewallColors
@@ -47,7 +50,7 @@ fun BlockedSiteItem(
                 IconButton(onClick = { onDelete(site) }) {
                     Icon(
                         imageVector = Icons.Default.Delete,
-                        contentDescription = "Delete",
+                        contentDescription = stringResource(R.string.delete),
                         tint = MaterialTheme.colorScheme.error
                     )
                 }
@@ -65,12 +68,21 @@ fun CategoryChip(
     category: BlockCategory,
     modifier: Modifier = Modifier
 ) {
-    val (text, color) = when (category) {
-        BlockCategory.ADULT -> "Adult" to FirewallColors.adult
-        BlockCategory.MALWARE -> "Malware" to FirewallColors.malware
-        BlockCategory.GAMBLING -> "Gambling" to FirewallColors.gambling
-        BlockCategory.SOCIAL_MEDIA -> "Social" to FirewallColors.socialMedia
-        BlockCategory.CUSTOM -> "Custom" to FirewallColors.custom
+    val text = stringResource(
+        when (category) {
+            BlockCategory.ADULT -> R.string.category_adult
+            BlockCategory.MALWARE -> R.string.category_malware
+            BlockCategory.GAMBLING -> R.string.category_gambling
+            BlockCategory.SOCIAL_MEDIA -> R.string.category_social
+            BlockCategory.CUSTOM -> R.string.category_custom
+        }
+    )
+    val color = when (category) {
+        BlockCategory.ADULT -> FirewallColors.adult
+        BlockCategory.MALWARE -> FirewallColors.malware
+        BlockCategory.GAMBLING -> FirewallColors.gambling
+        BlockCategory.SOCIAL_MEDIA -> FirewallColors.socialMedia
+        BlockCategory.CUSTOM -> FirewallColors.custom
     }
 
     Surface(
@@ -123,7 +135,11 @@ fun CategoryToggleCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = if (isDownloading) "Downloading..." else "$count sites",
+                    text = if (isDownloading) {
+                        stringResource(R.string.blocklist_downloading)
+                    } else {
+                        pluralStringResource(R.plurals.blocklist_sites_count, count, count)
+                    },
                     style = MaterialTheme.typography.labelSmall,
                     color = color
                 )
@@ -158,13 +174,13 @@ fun AddDomainDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text(text = "Add Site")
+            Text(text = stringResource(R.string.add_site))
         },
         text = {
             OutlinedTextField(
                 value = domain,
                 onValueChange = { domain = it },
-                label = { Text("Domain") },
+                label = { Text(stringResource(R.string.domain_label)) },
                 placeholder = { Text("example.com") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
@@ -175,12 +191,12 @@ fun AddDomainDialog(
                 onClick = { onAdd(domain) },
                 enabled = domain.isNotBlank()
             ) {
-                Text("Add")
+                Text(stringResource(R.string.add))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.cancel))
             }
         }
     )

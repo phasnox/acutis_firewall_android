@@ -1,2 +1,2 @@
-• Added in-app translations for Spanish, Portuguese, French, Italian, Japanese and Simplified Chinese. Some dialogs still appear in English.
-• Expanded the Polish translation for app blocking, VPN exclusions and schedules.
+• Added in-app translations for Spanish, Portuguese, French, Italian, Japanese and Simplified Chinese, and completed Polish
+• Every dialog, button and notification now follows the device language

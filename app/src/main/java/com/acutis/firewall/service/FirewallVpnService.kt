@@ -1132,10 +1132,10 @@ class FirewallVpnService : VpnService() {
         Log.d(TAG, "Creating warning notification channel")
         val channel = NotificationChannel(
             WARNING_CHANNEL_ID,
-            "Firewall Warnings",
+            getString(R.string.warning_channel_name),
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Important warnings about firewall configuration"
+            description = getString(R.string.warning_channel_description)
         }
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
@@ -1171,10 +1171,10 @@ class FirewallVpnService : VpnService() {
             )
 
             val notification = NotificationCompat.Builder(this, WARNING_CHANNEL_ID)
-                .setContentTitle("VPN Lockdown Mode Detected")
-                .setContentText("\"Block connections without VPN\" is enabled. This may cause internet issues.")
+                .setContentTitle(getString(R.string.lockdown_notification_title))
+                .setContentText(getString(R.string.lockdown_notification_text))
                 .setStyle(NotificationCompat.BigTextStyle()
-                    .bigText("\"Block connections without VPN\" is enabled in your device settings. Acutis Firewall only filters DNS traffic, so other connections may be blocked. Tap to open VPN settings and disable this option."))
+                    .bigText(getString(R.string.lockdown_notification_big_text)))
                 .setSmallIcon(R.drawable.ic_shield)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setContentIntent(pendingIntent)

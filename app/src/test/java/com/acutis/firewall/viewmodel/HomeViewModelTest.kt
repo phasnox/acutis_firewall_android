@@ -11,6 +11,8 @@ import com.acutis.firewall.data.preferences.SettingsDataStore
 import com.acutis.firewall.data.repository.BlocklistRepository
 import com.acutis.firewall.data.repository.TimeRuleRepository
 import com.acutis.firewall.service.VpnConflictDetector
+import com.acutis.firewall.ui.screens.CategoryOutcome
+import com.acutis.firewall.ui.screens.UpdateResultKind
 import com.acutis.firewall.ui.screens.home.HomeViewModel
 import com.acutis.firewall.ui.screens.home.PendingAction
 import io.mockk.*
@@ -290,9 +292,10 @@ class HomeViewModelTest {
         // Then - user must be informed the update failed (not "Update Complete").
         val state = viewModel.uiState.value
         assertThat(state.showUpdateResult).isTrue()
-        assertThat(state.updateResultIsError).isTrue()
-        assertThat(state.updateResultTitle).isEqualTo("Update Failed")
-        assertThat(state.updateResultMessage).contains("SSLHandshakeException")
+        val result = state.updateResult!!
+        assertThat(result.isError).isTrue()
+        assertThat(result.kind).isEqualTo(UpdateResultKind.FAILED)
+        assertThat(result.failures.map { it.error }).contains("SSLHandshakeException: trust anchor missing")
     }
 
     @Test
@@ -325,10 +328,13 @@ class HomeViewModelTest {
         // Then
         val state = viewModel.uiState.value
         assertThat(state.showUpdateResult).isTrue()
-        assertThat(state.updateResultIsError).isTrue()
-        assertThat(state.updateResultTitle).isEqualTo("Update Incomplete")
-        assertThat(state.updateResultMessage).contains("Adult: 50000")
-        assertThat(state.updateResultMessage).contains("Failed")
+        val result = state.updateResult!!
+        assertThat(result.isError).isTrue()
+        assertThat(result.kind).isEqualTo(UpdateResultKind.INCOMPLETE)
+        assertThat(result.successes).containsExactly(CategoryOutcome(BlockCategory.ADULT, 50_000))
+        // Only adult and malware are enabled in this fixture, so one category fails.
+        assertThat(result.failures.map { it.category })
+            .containsExactly(BlockCategory.MALWARE)
     }
 
     @Test
@@ -351,8 +357,9 @@ class HomeViewModelTest {
         // Then
         val state = viewModel.uiState.value
         assertThat(state.showUpdateResult).isTrue()
-        assertThat(state.updateResultIsError).isFalse()
-        assertThat(state.updateResultTitle).isEqualTo("Update Complete")
+        val result = state.updateResult!!
+        assertThat(result.isError).isFalse()
+        assertThat(result.kind).isEqualTo(UpdateResultKind.COMPLETE)
     }
 
     @Test
@@ -774,7 +781,7 @@ class HomeViewModelTest {
         coVerify(exactly = 0) { blocklistDownloader.downloadAndSaveBlocklist(any(), any()) }
         val state = viewModel.uiState.value
         assertThat(state.showUpdateResult).isTrue()
-        assertThat(state.updateResultTitle).isEqualTo("Nothing to Update")
+        assertThat(state.updateResult!!.kind).isEqualTo(UpdateResultKind.NOTHING_TO_UPDATE)
     }
 
     @Test
@@ -887,8 +894,7 @@ class HomeViewModelTest {
             val state = awaitItem()
             assertThat(state.isTogglingFirewall).isFalse()
             assertThat(state.showUpdateResult).isTrue()
-            assertThat(state.updateResultIsError).isTrue()
-            assertThat(state.updateResultTitle).isEqualTo("Could Not Start Firewall")
+            assertThat(state.updateResult!!.kind).isEqualTo(UpdateResultKind.START_REFUSED)
             cancelAndIgnoreRemainingEvents()
         }
     }

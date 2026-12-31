@@ -15,6 +15,12 @@ import com.acutis.firewall.data.repository.BlocklistRepository
 import com.acutis.firewall.data.repository.TimeRuleRepository
 import com.acutis.firewall.service.FirewallVpnService
 import com.acutis.firewall.service.VpnConflictDetector
+import com.acutis.firewall.ui.screens.CategoryFailure
+import com.acutis.firewall.ui.screens.CategoryOutcome
+import com.acutis.firewall.ui.screens.UpdatePhase
+import com.acutis.firewall.ui.screens.UpdateResult
+import com.acutis.firewall.ui.screens.UpdateResultKind
+import com.acutis.firewall.ui.screens.UpdateStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -28,11 +34,10 @@ data class HomeUiState(
     val pinError: Boolean = false,
     val pendingAction: PendingAction? = null,
     val isUpdatingBlocklists: Boolean = false,
-    val updateStatus: String = "",
+    val updateStatus: UpdateStatus? = null,
     val showUpdateResult: Boolean = false,
-    val updateResultTitle: String = "",
-    val updateResultMessage: String = "",
-    val updateResultIsError: Boolean = false,
+    /** Structured result; the screen turns it into wording in the user's language. */
+    val updateResult: UpdateResult? = null,
     val showVpnConflictAlert: Boolean = false,
     val showLockdownWarning: Boolean = false,
     val showUninstallProtectionRemovedAlert: Boolean = false,
@@ -239,9 +244,10 @@ class HomeViewModel @Inject constructor(
             _uiState.value = _uiState.value.copy(
                 isTogglingFirewall = false,
                 showUpdateResult = true,
-                updateResultTitle = "Could Not Start Firewall",
-                updateResultMessage = "Android refused to start the firewall service (${e.javaClass.simpleName}). Please try again.",
-                updateResultIsError = true
+                updateResult = UpdateResult(
+                    kind = UpdateResultKind.START_REFUSED,
+                    errorMessage = e.javaClass.simpleName
+                )
             )
         }
     }
@@ -313,19 +319,21 @@ class HomeViewModel @Inject constructor(
     private suspend fun downloadBlocklistsInternal(isInitialDownload: Boolean) {
         _uiState.value = _uiState.value.copy(
             isUpdatingBlocklists = true,
-            updateStatus = if (isInitialDownload) "Setting up blocklists..." else "Updating blocklists..."
+            updateStatus = UpdateStatus(
+                if (isInitialDownload) UpdatePhase.SETTING_UP else UpdatePhase.UPDATING
+            )
         )
 
         var totalDomains = 0
-        val successLines = mutableListOf<String>()
-        val failureLines = mutableListOf<String>()
+        val successes = mutableListOf<CategoryOutcome>()
+        val failures = mutableListOf<CategoryFailure>()
 
-        fun record(label: String, result: BlocklistDownloader.DownloadResult) {
+        fun record(category: BlockCategory, result: BlocklistDownloader.DownloadResult) {
             if (result.success) {
                 totalDomains += result.domainsAdded
-                successLines.add("$label: ${result.domainsAdded}")
+                successes.add(CategoryOutcome(category, result.domainsAdded))
             } else {
-                failureLines.add("$label: ${result.error ?: "download failed"}")
+                failures.add(CategoryFailure(category, result.error))
             }
         }
 
@@ -335,65 +343,50 @@ class HomeViewModel @Inject constructor(
             // upstream source would be unnecessary network activity.
             val enabled = enabledCategories()
 
-            if (BlockCategory.ADULT in enabled) {
-                _uiState.value = _uiState.value.copy(updateStatus = "Downloading filter for adult content...")
-                record("Adult", blocklistDownloader.downloadAndSaveBlocklist(BlockCategory.ADULT))
-            }
-            if (BlockCategory.MALWARE in enabled) {
-                _uiState.value = _uiState.value.copy(updateStatus = "Downloading filter for malware...")
-                record("Malware", blocklistDownloader.downloadAndSaveBlocklist(BlockCategory.MALWARE))
-            }
-            if (BlockCategory.GAMBLING in enabled) {
-                _uiState.value = _uiState.value.copy(updateStatus = "Downloading filter for gambling...")
-                record("Gambling", blocklistDownloader.downloadAndSaveBlocklist(BlockCategory.GAMBLING))
-            }
-            if (BlockCategory.SOCIAL_MEDIA in enabled) {
-                _uiState.value = _uiState.value.copy(updateStatus = "Downloading filter for social media...")
-                record("Social Media", blocklistDownloader.downloadAndSaveBlocklist(BlockCategory.SOCIAL_MEDIA))
+            val downloading = listOf(
+                BlockCategory.ADULT,
+                BlockCategory.MALWARE,
+                BlockCategory.GAMBLING,
+                BlockCategory.SOCIAL_MEDIA
+            ).filter { it in enabled }
+            for (category in downloading) {
+                _uiState.value = _uiState.value.copy(
+                    updateStatus = UpdateStatus(UpdatePhase.DOWNLOADING, category)
+                )
+                record(category, blocklistDownloader.downloadAndSaveBlocklist(category))
             }
 
             val nothingEnabled = enabled.isEmpty()
-            val anyFailed = failureLines.isNotEmpty()
-            val anySucceeded = successLines.isNotEmpty()
-            val title = when {
-                nothingEnabled -> "Nothing to Update"
-                !anySucceeded -> "Update Failed"
-                anyFailed -> "Update Incomplete"
-                else -> "Update Complete"
-            }
-            val message = buildString {
-                if (nothingEnabled) {
-                    append("All categories are disabled. Enable a category in Blocked Sites to download its rules.")
-                } else {
-                    if (anySucceeded) {
-                        append("Downloaded $totalDomains domains\n")
-                        append(successLines.joinToString("\n"))
-                    }
-                    if (anyFailed) {
-                        if (isNotEmpty()) append("\n\n")
-                        append("Failed:\n")
-                        append(failureLines.joinToString("\n"))
-                    }
-                }
+            val anyFailed = failures.isNotEmpty()
+            val anySucceeded = successes.isNotEmpty()
+            val kind = when {
+                nothingEnabled -> UpdateResultKind.NOTHING_TO_UPDATE
+                !anySucceeded -> UpdateResultKind.FAILED
+                anyFailed -> UpdateResultKind.INCOMPLETE
+                else -> UpdateResultKind.COMPLETE
             }
 
             _uiState.value = _uiState.value.copy(
                 isUpdatingBlocklists = false,
-                updateStatus = "",
+                updateStatus = null,
                 showUpdateResult = !isInitialDownload || anyFailed || nothingEnabled,
-                updateResultTitle = title,
-                updateResultMessage = message,
-                updateResultIsError = nothingEnabled || !anySucceeded || anyFailed
+                updateResult = UpdateResult(
+                    kind = kind,
+                    totalDomains = totalDomains,
+                    successes = successes.toList(),
+                    failures = failures.toList()
+                )
             )
 
         } catch (e: Exception) {
             _uiState.value = _uiState.value.copy(
                 isUpdatingBlocklists = false,
-                updateStatus = "",
+                updateStatus = null,
                 showUpdateResult = true,
-                updateResultTitle = "Update Failed",
-                updateResultMessage = "Error downloading blocklists: ${e.message}",
-                updateResultIsError = true
+                updateResult = UpdateResult(
+                    kind = UpdateResultKind.ERROR,
+                    errorMessage = e.message
+                )
             )
         }
     }

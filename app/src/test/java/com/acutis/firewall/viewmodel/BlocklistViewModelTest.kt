@@ -532,7 +532,7 @@ class BlocklistViewModelTest {
         val state = viewModel.uiState.value
         assertThat(state.downloadError).isNotNull()
         assertThat(state.downloadError!!.category).isEqualTo(BlockCategory.GAMBLING)
-        assertThat(state.downloadError!!.message).contains("timeout")
+        assertThat(state.downloadError!!.error).contains("timeout")
     }
 
     @Test

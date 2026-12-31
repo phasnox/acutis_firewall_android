@@ -30,7 +30,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.acutis.firewall.R
+import com.acutis.firewall.data.db.entities.BlockCategory
 import com.acutis.firewall.ui.components.PinDialog
+import com.acutis.firewall.ui.screens.CategoryFailure
+import com.acutis.firewall.ui.screens.CategoryOutcome
+import com.acutis.firewall.ui.screens.UpdatePhase
+import com.acutis.firewall.ui.screens.UpdateResult
+import com.acutis.firewall.ui.screens.UpdateResultKind
+import com.acutis.firewall.ui.screens.UpdateStatus
+import com.acutis.firewall.ui.screens.categoryLabel
 import com.acutis.firewall.ui.theme.FirewallColors
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -69,37 +77,34 @@ fun HomeScreen(
     }
 
     if (uiState.showUpdateResult) {
-        AlertDialog(
-            onDismissRequest = viewModel::dismissUpdateResult,
-            title = { Text(uiState.updateResultTitle.ifEmpty { "Update Complete" }) },
-            text = { Text(uiState.updateResultMessage) },
-            confirmButton = {
-                TextButton(onClick = viewModel::dismissUpdateResult) {
-                    Text("OK")
+        val result = uiState.updateResult
+        if (result != null) {
+            AlertDialog(
+                onDismissRequest = viewModel::dismissUpdateResult,
+                title = { Text(updateResultTitle(result.kind)) },
+                text = { Text(updateResultMessage(result)) },
+                confirmButton = {
+                    TextButton(onClick = viewModel::dismissUpdateResult) {
+                        Text(stringResource(R.string.ok))
+                    }
                 }
-            }
-        )
+            )
+        }
     }
 
     if (uiState.showInitialDownloadPrompt) {
         AlertDialog(
             onDismissRequest = viewModel::onDeclineInitialDownload,
-            title = { Text("Download blocklists?") },
-            text = {
-                Text(
-                    "Acutis Firewall blocks domains using rule lists hosted on " +
-                    "GitHub. Download them now to start filtering, or skip and " +
-                    "enable categories later in Blocked Sites."
-                )
-            },
+            title = { Text(stringResource(R.string.home_download_prompt_title)) },
+            text = { Text(stringResource(R.string.home_download_prompt_message)) },
             confirmButton = {
                 TextButton(onClick = viewModel::onAcceptInitialDownload) {
-                    Text("Download")
+                    Text(stringResource(R.string.home_download_prompt_confirm))
                 }
             },
             dismissButton = {
                 TextButton(onClick = viewModel::onDeclineInitialDownload) {
-                    Text("Not now")
+                    Text(stringResource(R.string.home_download_prompt_dismiss))
                 }
             }
         )
@@ -112,7 +117,7 @@ fun HomeScreen(
             text = { Text(stringResource(R.string.vpn_conflict_message)) },
             confirmButton = {
                 TextButton(onClick = viewModel::dismissVpnConflictAlert) {
-                    Text("OK")
+                    Text(stringResource(R.string.ok))
                 }
             }
         )
@@ -122,14 +127,8 @@ fun HomeScreen(
         val context = LocalContext.current
         AlertDialog(
             onDismissRequest = viewModel::dismissLockdownWarning,
-            title = { Text("VPN Lockdown Mode Detected") },
-            text = {
-                Text(
-                    "\"Block connections without VPN\" is enabled in your device settings. " +
-                    "Acutis Firewall only filters DNS traffic, so other connections may be blocked.\n\n" +
-                    "Disable \"Block connections without VPN\" in VPN settings to fix this."
-                )
-            },
+            title = { Text(stringResource(R.string.home_lockdown_title)) },
+            text = { Text(stringResource(R.string.home_lockdown_message)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -137,12 +136,12 @@ fun HomeScreen(
                         viewModel.dismissLockdownWarning()
                     }
                 ) {
-                    Text("Open VPN Settings")
+                    Text(stringResource(R.string.home_lockdown_open_settings))
                 }
             },
             dismissButton = {
                 TextButton(onClick = viewModel::dismissLockdownWarning) {
-                    Text("Dismiss")
+                    Text(stringResource(R.string.dismiss))
                 }
             }
         )
@@ -178,7 +177,10 @@ fun HomeScreen(
                 title = { Text(stringResource(R.string.app_name)) },
                 actions = {
                     IconButton(onClick = onNavigateToSettings) {
-                        Icon(Icons.Default.Settings, contentDescription = "Settings")
+                        Icon(
+                            Icons.Default.Settings,
+                            contentDescription = stringResource(R.string.settings)
+                        )
                     }
                 }
             )
@@ -213,7 +215,7 @@ fun HomeScreen(
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
-                            text = uiState.updateStatus,
+                            text = updateStatusText(uiState.updateStatus),
                             style = MaterialTheme.typography.bodyMedium
                         )
                     }
@@ -259,7 +261,13 @@ fun HomeScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = if (uiState.isFirewallEnabled) "Deactivating..." else "Activating...",
+                        text = stringResource(
+                            if (uiState.isFirewallEnabled) {
+                                R.string.home_deactivating
+                            } else {
+                                R.string.home_activating
+                            }
+                        ),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -300,7 +308,7 @@ fun HomeScreen(
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Update Blocklists")
+                Text(stringResource(R.string.home_update_blocklists))
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -330,7 +338,13 @@ fun HomeScreen(
             // Footer info
             if (!uiState.isTogglingFirewall) {
                 Text(
-                    text = "Tap the shield to ${if (uiState.isFirewallEnabled) "disable" else "enable"} protection",
+                    text = stringResource(
+                        if (uiState.isFirewallEnabled) {
+                            R.string.home_tap_shield_disable
+                        } else {
+                            R.string.home_tap_shield_enable
+                        }
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
@@ -339,6 +353,74 @@ fun HomeScreen(
         }
     }
 }
+
+@Composable
+private fun updateStatusText(status: UpdateStatus?): String = when (status?.phase) {
+    UpdatePhase.SETTING_UP -> stringResource(R.string.home_status_setting_up)
+    UpdatePhase.UPDATING -> stringResource(R.string.home_status_updating)
+    UpdatePhase.DOWNLOADING -> stringResource(
+        R.string.home_status_downloading,
+        categoryLabel(status.category ?: BlockCategory.CUSTOM)
+    )
+    null -> ""
+}
+
+@Composable
+private fun updateResultTitle(kind: UpdateResultKind): String = stringResource(
+    when (kind) {
+        UpdateResultKind.NOTHING_TO_UPDATE -> R.string.home_result_title_nothing
+        UpdateResultKind.FAILED -> R.string.home_result_title_failed
+        UpdateResultKind.INCOMPLETE -> R.string.home_result_title_incomplete
+        UpdateResultKind.COMPLETE -> R.string.home_result_title_complete
+        UpdateResultKind.START_REFUSED -> R.string.home_result_title_start_refused
+        UpdateResultKind.ERROR -> R.string.home_result_title_failed
+    }
+)
+
+@Composable
+private fun updateResultMessage(result: UpdateResult): String = when (result.kind) {
+    UpdateResultKind.NOTHING_TO_UPDATE -> stringResource(R.string.home_result_message_nothing)
+    UpdateResultKind.START_REFUSED -> stringResource(
+        R.string.home_result_message_start_refused,
+        result.errorMessage.orEmpty()
+    )
+    UpdateResultKind.ERROR -> stringResource(
+        R.string.home_result_message_error,
+        result.errorMessage.orEmpty()
+    )
+    else -> {
+        // map, not joinToString's transform: composable calls need an inline lambda.
+        val successLines = result.successes.map { successLine(it) }
+        val failureLines = result.failures.map { failureLine(it) }
+        buildString {
+            if (successLines.isNotEmpty()) {
+                append(stringResource(R.string.home_result_message_downloaded, result.totalDomains))
+                append("\n")
+                append(successLines.joinToString("\n"))
+            }
+            if (failureLines.isNotEmpty()) {
+                if (isNotEmpty()) append("\n\n")
+                append(stringResource(R.string.home_result_message_failed_header))
+                append("\n")
+                append(failureLines.joinToString("\n"))
+            }
+        }
+    }
+}
+
+@Composable
+private fun successLine(outcome: CategoryOutcome): String = stringResource(
+    R.string.home_result_line,
+    categoryLabel(outcome.category),
+    outcome.domainsAdded.toString()
+)
+
+@Composable
+private fun failureLine(failure: CategoryFailure): String = stringResource(
+    R.string.home_result_line,
+    categoryLabel(failure.category),
+    failure.error ?: stringResource(R.string.download_failed)
+)
 
 @Composable
 private fun ShieldToggle(
@@ -378,7 +460,9 @@ private fun ShieldToggle(
     ) {
         Image(
             painter = painterResource(id = R.drawable.acutis_logo),
-            contentDescription = if (isEnabled) "Protection enabled" else "Protection disabled",
+            contentDescription = stringResource(
+                if (isEnabled) R.string.home_protection_enabled else R.string.home_protection_disabled
+            ),
             modifier = Modifier
                 .size(160.dp)
                 .scale(alpha),
