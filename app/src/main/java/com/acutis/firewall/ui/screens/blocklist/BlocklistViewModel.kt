@@ -36,7 +36,8 @@ data class BlocklistUiState(
 
 data class CategoryDownloadError(
     val category: BlockCategory,
-    val message: String
+    /** Raw exception text from the download; null when the source gave no reason. */
+    val error: String?
 )
 
 sealed class PendingAction {
@@ -178,7 +179,7 @@ class BlocklistViewModel @Inject constructor(
             _uiState.value = _uiState.value.copy(
                 downloadingCategories = _uiState.value.downloadingCategories - category,
                 downloadError = if (!result.success) {
-                    CategoryDownloadError(category, result.error ?: "download failed")
+                    CategoryDownloadError(category, result.error)
                 } else {
                     _uiState.value.downloadError
                 }

@@ -63,7 +63,7 @@ fun PinDialog(
                 onClick = { onPinEntered(pin) },
                 enabled = pin.length >= 4
             ) {
-                Text("OK")
+                Text(stringResource(R.string.ok))
             }
         },
         dismissButton = {

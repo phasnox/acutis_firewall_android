@@ -46,10 +46,10 @@
 
     <!-- Uninstall protection -->
     <string name="device_admin_label">Ochrona przed odinstalowaniem Acutis Firewall</string>
-    <string name="device_admin_description">Blokuje odinstalowanie aplikacji Acutis Firewall, gdy jest ona aktywna. Wyłączenie jej w Ustawieniach powoduje wygenerowanie alertu w Acutis Firewall. Aplikacja Acutis Firewall nie korzysta z żadnych innych funkcji administracji urządzeniem.</string>
+    <string name="device_admin_description">Blokuje odinstalowanie aplikacji Acutis Firewall, gdy jest ona aktywna. Wyłączenie jej w Ustawieniach powoduje wygenerowanie alertu w Acutis Firewall. Jako zwykły administrator urządzenia Acutis Firewall nie korzysta z żadnych innych funkcji administracji urządzeniem. W trybie Device Owner aplikacja dodatkowo wstrzymuje wybrane przez Ciebie aplikacje w zaplanowanych oknach blokowania.</string>
     <string name="uninstall_protection">Ochrona przed odinstalowaniem</string>
     <string name="uninstall_protection_summary">Blokuj odinstalowanie tej aplikacji</string>
-    <string name="uninstall_protection_explanation">Acutis Firewall wymaga uprawnień administratora urządzenia, aby system Android blokował jej odinstalowanie. Aby ją usunąć, wyłącz tę opcję w Acutis Firewall przy użyciu kodu PIN. Funkcja ta nie zablokuje ekranu, nie zmieni hasła ani nie usunie żadnych danych.</string>
+    <string name="uninstall_protection_explanation">Acutis Firewall wymaga uprawnień administratora urządzenia, aby system Android blokował jej odinstalowanie. W trybie Device Owner aplikacja dodatkowo wstrzymuje wybrane przez Ciebie aplikacje w zaplanowanych oknach blokowania. Aby ją usunąć, wyłącz tę opcję w Acutis Firewall przy użyciu kodu PIN. Funkcja ta nie zablokuje ekranu, nie zmieni hasła ani nie usunie żadnych danych.</string>
     <string name="uninstall_protection_needs_pin_title">Najpierw ustaw kod PIN</string>
     <string name="uninstall_protection_needs_pin_message">Ochrona przed odinstalowaniem jest odblokowywana kodem PIN rodzica. Ustaw kod PIN przed włączeniem tej funkcji.</string>
     <string name="uninstall_protection_disable_warning">Usunięcie tej opcji pozwoli na odinstalowanie Acutis Firewall, a rodzic zostanie o tym powiadomiony. Aby zrobić to poprawnie, otwórz Acutis Firewall i wprowadź kod PIN rodzica w Ustawieniach.</string>
@@ -81,7 +81,177 @@
     <string name="dns_server_hint">IPv4 lub IPv6. Pozostaw puste, aby używać automatycznego DNS.</string>
     <string name="dns_server_invalid">Wprowadź prawidłowy adres IPv4 lub IPv6</string>
 
+    <!-- Apps kept out of the VPN -->
+    <string name="excluded_apps">Wykluczone aplikacje</string>
+    <plurals name="excluded_apps_summary">
+        <item quantity="one">%1$d aplikacja omija VPN</item>
+        <item quantity="few">%1$d aplikacje omijają VPN</item>
+        <item quantity="many">%1$d aplikacji omija VPN</item>
+        <item quantity="other">%1$d aplikacji omija VPN</item>
+    </plurals>
+    <string name="excluded_apps_warning">Wykluczone aplikacje łączą się poza VPN, więc ich zapytania DNS nie są filtrowane i nie obowiązują ich reguły czasowe. Wykluczaj tylko aplikacje, które przestają działać przy włączonej zaporze, na przykład bezprzewodowy Android Auto. Nigdy nie wykluczaj przeglądarki.</string>
+    <string name="excluded_apps_always">Zawsze wykluczone</string>
+    <string name="excluded_apps_add">Dodaj aplikację</string>
+    <string name="excluded_apps_add_item">Dodaj</string>
+    <string name="excluded_apps_remove_item">Usuń</string>
+
     <!-- What the filter can and cannot reach -->
     <string name="filtering_limits_title">Zakres filtrowania</string>
-    <string name="filtering_limits_body">Acutis filtruje zapytania DNS wysyłane do domyślnego serwera DNS telefonu oraz do dobrze znanych publicznych serwerów DNS. Aplikacja, która używa własnego szyfrowanego serwera DNS (DNS over HTTPS lub TLS) lub łączy się z wpisanym na stałe adresem IP, nie jest filtrowana. Wyłącz prywatną sieć DNS w Androidzie i bezpieczny DNS w Chrome, aby przeglądarki pozostały objęte filtrowaniem.</string>
+    <string name="filtering_limits_body">Acutis filtruje zapytania DNS wysyłane do domyślnego serwera DNS telefonu oraz do dobrze znanych publicznych serwerów DNS i blokuje ich szyfrowane nazwy hostów DNS. Aplikacja, która używa własnego szyfrowanego serwera DNS (DNS over HTTPS lub TLS) pod innym adresem lub łączy się z wpisanym na stałe adresem IP, nie jest filtrowana. Wyłącz prywatną sieć DNS w Androidzie i bezpieczny DNS w Chrome, aby przeglądarki pozostały objęte filtrowaniem.</string>
+
+    <!-- Scheduled app blocking (Device Owner) -->
+    <string name="app_blocking">Blokowanie aplikacji</string>
+    <string name="app_blocking_summary">Wstrzymuj wybrane aplikacje według harmonogramu</string>
+    <string name="app_blocking_owner_required">Wymaga trybu Device Owner</string>
+    <string name="app_blocking_disable_failed">Nie udało się wyłączyć ochrony przed odinstalowaniem. Spróbuj ponownie w Acutis Firewall.</string>
+    <string name="app_blocking_owner_info">Zaplanowane blokowanie aplikacji wymaga trybu Device Owner, który konfiguruje się na świeżo zresetowanym urządzeniu bez dodanych kont. Dopóki Acutis Firewall nie jest właścicielem urządzenia, reguły są zapisywane, ale nie egzekwowane.</string>
+    <string name="app_blocking_guide">Przewodnik konfiguracji trybu Device Owner</string>
+    <string name="app_blocking_pin_info">Najpierw ustaw kod PIN. Kod PIN rodzica chroni reguły blokowania aplikacji przed zmianą lub usunięciem, a do czasu ustawienia kodu PIN nie można dodawać reguł.</string>
+    <string name="app_blocking_empty">Brak reguł aplikacji. Dodaj regułę, aby wstrzymywać aplikację w zaplanowanym oknie.</string>
+    <string name="app_blocking_add">Dodaj regułę aplikacji</string>
+    <string name="app_blocking_edit">Edytuj regułę aplikacji</string>
+    <string name="app_blocking_choose">Wybierz aplikację</string>
+    <string name="app_blocking_no_apps">Brak dostępnych aplikacji</string>
+    <string name="app_blocking_invalid_time">Godziny rozpoczęcia i zakończenia muszą być różne</string>
+    <string name="app_blocking_invalid_days">Wybierz co najmniej jeden dzień</string>
+    <string name="app_blocking_alarm_warning">Dokładne alarmy są niedozwolone, więc blokowanie aplikacji może włączać się lub wyłączać z opóźnieniem i pomijać zaplanowane okna.</string>
+    <string name="app_blocking_alarm_settings">Otwórz ustawienia alarmów</string>
+    <string name="app_blocking_failures">Android nie mógł zablokować tych aplikacji: %1$s</string>
+    <string name="app_blocking_back">Wstecz</string>
+    <string name="app_blocking_overnight">Kończy się następnego dnia</string>
+
+    <!-- Shared schedule controls -->
+    <string name="schedule_start">Początek</string>
+    <string name="schedule_end">Koniec</string>
+    <string name="schedule_start_time">Godzina rozpoczęcia</string>
+    <string name="schedule_end_time">Godzina zakończenia</string>
+    <string name="schedule_days">Dni</string>
+
+    <!-- Shared actions -->
+    <string name="ok">OK</string>
+    <string name="action_back">Wstecz</string>
+    <string name="action_backspace">Usuń znak</string>
+    <string name="add">Dodaj</string>
+    <string name="download_failed">pobieranie nie powiodło się</string>
+
+    <!-- Home -->
+    <string name="home_download_prompt_title">Pobrać listy blokowania?</string>
+    <string name="home_download_prompt_message">Acutis Firewall blokuje domeny przy użyciu list reguł hostowanych na GitHubie. Pobierz je teraz, aby rozpocząć filtrowanie, lub pomiń i włącz kategorie później w sekcji Zablokowane strony.</string>
+    <string name="home_download_prompt_confirm">Pobierz</string>
+    <string name="home_download_prompt_dismiss">Nie teraz</string>
+    <string name="home_lockdown_title">Wykryto tryb blokady VPN</string>
+    <string name="home_lockdown_message">Opcja \"Blokowanie połączeń bez VPN\" jest włączona w ustawieniach urządzenia. Acutis Firewall filtruje tylko ruch DNS, więc inne połączenia mogą być blokowane.\n\nAby to naprawić, wyłącz opcję \"Blokowanie połączeń bez VPN\" w ustawieniach VPN.</string>
+    <string name="home_lockdown_open_settings">Otwórz ustawienia VPN</string>
+    <string name="home_activating">Aktywowanie...</string>
+    <string name="home_deactivating">Dezaktywowanie...</string>
+    <string name="home_update_blocklists">Aktualizuj listy blokowania</string>
+    <string name="home_tap_shield_enable">Dotknij tarczy, aby włączyć ochronę</string>
+    <string name="home_tap_shield_disable">Dotknij tarczy, aby wyłączyć ochronę</string>
+    <string name="home_protection_enabled">Ochrona włączona</string>
+    <string name="home_protection_disabled">Ochrona wyłączona</string>
+    <string name="home_status_setting_up">Konfigurowanie list blokowania...</string>
+    <string name="home_status_updating">Aktualizowanie list blokowania...</string>
+    <string name="home_status_downloading">Pobieranie filtra dla %1$s...</string>
+    <string name="home_result_title_nothing">Brak aktualizacji</string>
+    <string name="home_result_title_failed">Aktualizacja nie powiodła się</string>
+    <string name="home_result_title_incomplete">Aktualizacja niekompletna</string>
+    <string name="home_result_title_complete">Aktualizacja zakończona</string>
+    <string name="home_result_title_start_refused">Nie można uruchomić zapory sieciowej</string>
+    <string name="home_result_message_nothing">Wszystkie kategorie są wyłączone. Włącz kategorię w sekcji Zablokowane strony, aby pobrać jej reguły.</string>
+    <string name="home_result_message_downloaded">Pobrano domen: %1$d</string>
+    <string name="home_result_message_failed_header">Niepowodzenie:</string>
+    <string name="home_result_message_start_refused">Android odmówił uruchomienia usługi zapory sieciowej (%1$s). Spróbuj ponownie.</string>
+    <string name="home_result_message_error">Błąd pobierania list blokowania: %1$s</string>
+    <string name="home_result_line">%1$s: %2$s</string>
+
+    <!-- Settings -->
+    <string name="settings_download_complete_title">Pobieranie zakończone</string>
+    <string name="settings_section_blocklists">Listy blokowania</string>
+    <string name="settings_download_blocklists">Pobierz listy blokowania</string>
+    <string name="settings_download_blocklists_description">Pobierz najnowsze listy blokowania ze źródeł internetowych</string>
+    <string name="settings_section_security">Bezpieczeństwo</string>
+    <string name="settings_pin_description">Wymagaj kodu PIN do zmiany ustawień</string>
+    <string name="settings_change_pin_description">Zaktualizuj swój kod PIN zabezpieczający</string>
+    <string name="settings_section_startup">Uruchamianie</string>
+    <string name="settings_auto_start">Autostart przy uruchamianiu</string>
+    <string name="settings_auto_start_description">Uruchamiaj zaporę sieciową przy starcie urządzenia</string>
+    <string name="settings_section_about">Informacje</string>
+    <string name="settings_version">Wersja</string>
+    <string name="settings_app_name">Nazwa aplikacji</string>
+    <string name="settings_blocklist_sources">Źródła list blokowania: StevenBlack/hosts, URLhaus</string>
+    <string name="settings_downloading_list">Pobieranie listy %1$s...</string>
+    <string name="settings_download_result">Pobrano domen: %1$d\n%2$s</string>
+
+    <!-- Blocked sites -->
+    <string name="blocklist_download_failed_title">Pobieranie nie powiodło się</string>
+    <string name="blocklist_download_failed_message">Nie udało się pobrać listy blokowania %1$s.\n\n%2$s\n\nKategoria jest włączona, ale obecnie nie ma żadnych reguł. Dotknij \"Aktualizuj listy blokowania\" na ekranie głównym, aby spróbować ponownie.</string>
+    <string name="blocklist_adult_description">Blokuj strony dla dorosłych i pornograficzne</string>
+    <string name="blocklist_malware_description">Blokuj znane strony ze złośliwym oprogramowaniem i phishingiem</string>
+    <string name="blocklist_gambling_description">Blokuj strony hazardowe i bukmacherskie</string>
+    <string name="blocklist_social_media_description">Blokuj platformy mediów społecznościowych</string>
+    <string name="blocklist_no_custom_lists">Nie utworzono żadnych niestandardowych list.\nDotknij +, aby utworzyć listę.</string>
+    <string name="blocklist_add_list">Dodaj listę</string>
+    <string name="blocklist_downloading">Pobieranie...</string>
+    <plurals name="blocklist_sites_count">
+        <item quantity="one">%1$d strona</item>
+        <item quantity="few">%1$d strony</item>
+        <item quantity="many">%1$d stron</item>
+        <item quantity="other">%1$d stron</item>
+    </plurals>
+    <string name="category_adult">Dla dorosłych</string>
+    <string name="category_malware">Złośliwe oprogramowanie</string>
+    <string name="category_gambling">Hazard</string>
+    <string name="category_social">Społecznościowe</string>
+    <string name="category_custom">Niestandardowe</string>
+    <string name="list_create_title">Utwórz listę</string>
+    <string name="list_name_label">Nazwa listy</string>
+    <string name="list_name_placeholder">np. Rozpraszacze w pracy</string>
+    <string name="list_description_label">Opis (opcjonalnie)</string>
+    <string name="list_description_placeholder">np. Strony do zablokowania w czasie pracy</string>
+    <string name="list_create_action">Utwórz</string>
+    <string name="domain_label">Domena</string>
+    <string name="list_loading">Ładowanie...</string>
+    <string name="list_not_found">Nie znaleziono listy</string>
+    <string name="list_add_domain">Dodaj domenę</string>
+    <string name="list_no_domains">Ta lista nie zawiera domen.\nDotknij +, aby dodać domenę.</string>
+    <plurals name="list_domain_count">
+        <item quantity="one">%1$d domena na tej liście</item>
+        <item quantity="few">%1$d domeny na tej liście</item>
+        <item quantity="many">%1$d domen na tej liście</item>
+        <item quantity="other">%1$d domen na tej liście</item>
+    </plurals>
+
+    <!-- Time rules -->
+    <string name="time_rules_add_rule">Dodaj regułę</string>
+    <string name="time_rules_empty">Nie ustawiono żadnych reguł czasowych.\nDotknij +, aby utworzyć regułę.</string>
+    <string name="time_rules_edit_title">Edytuj regułę</string>
+    <string name="time_rules_add_title">Dodaj regułę</string>
+    <string name="time_rules_apply_to">Zastosuj do</string>
+    <string name="time_rules_category_label">Kategoria</string>
+    <string name="time_rules_custom_list_label">Niestandardowa lista</string>
+    <string name="time_rules_select_category">Wybierz kategorię</string>
+    <string name="time_rules_select_list">Wybierz listę</string>
+    <string name="time_rules_no_custom_lists">Brak dostępnych niestandardowych list. Najpierw utwórz niestandardową listę.</string>
+    <string name="time_rules_action">Akcja</string>
+    <string name="time_rules_rule_type">Typ reguły</string>
+    <string name="time_rules_daily_limit_value">Limit dzienny: %1$d minut</string>
+    <string name="time_rules_target_category">Kategoria: %1$s</string>
+    <string name="time_rules_target_list">Lista: %1$s</string>
+    <string name="time_rules_unknown_list">Nieznana lista</string>
+    <string name="time_rules_all_sites">Wszystkie strony</string>
+    <string name="time_rules_description_daily_limit">%1$s przez %2$d min/dzień</string>
+    <string name="time_rules_description_schedule">%1$s od %2$s do %3$s</string>
+    <string name="time_rules_every_day">Codziennie</string>
+    <string name="time_rules_weekdays">Dni robocze</string>
+    <string name="time_rules_weekends">Weekendy</string>
+    <string name="action_block">Blokuj</string>
+    <string name="action_allow">Zezwalaj</string>
+
+    <!-- Notifications -->
+    <string name="warning_channel_name">Ostrzeżenia zapory sieciowej</string>
+    <string name="warning_channel_description">Ważne ostrzeżenia dotyczące konfiguracji zapory sieciowej</string>
+    <string name="lockdown_notification_title">Wykryto tryb blokady VPN</string>
+    <string name="lockdown_notification_text">Opcja \"Blokowanie połączeń bez VPN\" jest włączona. Może to powodować problemy z internetem.</string>
+    <string name="lockdown_notification_big_text">Opcja \"Blokowanie połączeń bez VPN\" jest włączona w ustawieniach urządzenia. Acutis Firewall filtruje tylko ruch DNS, więc inne połączenia mogą być blokowane. Dotknij, aby otworzyć ustawienia VPN i wyłączyć tę opcję.</string>
+
 </resources>

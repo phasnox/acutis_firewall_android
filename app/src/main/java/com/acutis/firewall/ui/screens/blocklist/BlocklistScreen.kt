@@ -13,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -24,6 +25,7 @@ import com.acutis.firewall.ui.components.AddDomainDialog
 import com.acutis.firewall.ui.components.BlockedSiteItem
 import com.acutis.firewall.ui.components.CategoryToggleCard
 import com.acutis.firewall.ui.components.PinDialog
+import com.acutis.firewall.ui.screens.categoryLabel
 import com.acutis.firewall.ui.theme.FirewallColors
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -60,18 +62,19 @@ fun BlocklistScreen(
     uiState.downloadError?.let { error ->
         AlertDialog(
             onDismissRequest = viewModel::dismissDownloadError,
-            title = { Text("Download failed") },
+            title = { Text(stringResource(R.string.blocklist_download_failed_title)) },
             text = {
                 Text(
-                    "Could not download the ${categoryLabel(error.category)} blocklist.\n\n" +
-                    "${error.message}\n\n" +
-                    "The category is enabled but currently has no rules. " +
-                    "Tap \"Update Blocklists\" on the home screen to retry."
+                    stringResource(
+                        R.string.blocklist_download_failed_message,
+                        categoryLabel(error.category),
+                        error.error ?: stringResource(R.string.download_failed)
+                    )
                 )
             },
             confirmButton = {
                 TextButton(onClick = viewModel::dismissDownloadError) {
-                    Text("OK")
+                    Text(stringResource(R.string.ok))
                 }
             }
         )
@@ -83,7 +86,10 @@ fun BlocklistScreen(
                 title = { Text(stringResource(R.string.blocked_sites)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.action_back)
+                        )
                     }
                 }
             )
@@ -93,7 +99,10 @@ fun BlocklistScreen(
                 FloatingActionButton(
                     onClick = viewModel::showAddListDialog
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "Add list")
+                    Icon(
+                        Icons.Default.Add,
+                        contentDescription = stringResource(R.string.blocklist_add_list)
+                    )
                 }
             }
         }
@@ -138,7 +147,7 @@ private fun DefaultBlocklistsTab(
         item {
             CategoryToggleCard(
                 title = stringResource(R.string.adult_content),
-                description = "Block adult and pornographic websites",
+                description = stringResource(R.string.blocklist_adult_description),
                 count = uiState.adultCount,
                 isEnabled = uiState.adultEnabled,
                 color = FirewallColors.adult,
@@ -149,7 +158,7 @@ private fun DefaultBlocklistsTab(
         item {
             CategoryToggleCard(
                 title = stringResource(R.string.malware),
-                description = "Block known malware and phishing sites",
+                description = stringResource(R.string.blocklist_malware_description),
                 count = uiState.malwareCount,
                 isEnabled = uiState.malwareEnabled,
                 color = FirewallColors.malware,
@@ -160,7 +169,7 @@ private fun DefaultBlocklistsTab(
         item {
             CategoryToggleCard(
                 title = stringResource(R.string.gambling),
-                description = "Block gambling and betting websites",
+                description = stringResource(R.string.blocklist_gambling_description),
                 count = uiState.gamblingCount,
                 isEnabled = uiState.gamblingEnabled,
                 color = FirewallColors.gambling,
@@ -171,7 +180,7 @@ private fun DefaultBlocklistsTab(
         item {
             CategoryToggleCard(
                 title = stringResource(R.string.social_media),
-                description = "Block social media platforms",
+                description = stringResource(R.string.blocklist_social_media_description),
                 count = uiState.socialMediaCount,
                 isEnabled = uiState.socialMediaEnabled,
                 color = FirewallColors.socialMedia,
@@ -180,14 +189,6 @@ private fun DefaultBlocklistsTab(
             )
         }
     }
-}
-
-private fun categoryLabel(category: BlockCategory): String = when (category) {
-    BlockCategory.ADULT -> "adult content"
-    BlockCategory.MALWARE -> "malware"
-    BlockCategory.GAMBLING -> "gambling"
-    BlockCategory.SOCIAL_MEDIA -> "social media"
-    BlockCategory.CUSTOM -> "custom"
 }
 
 @Composable
@@ -212,7 +213,7 @@ private fun CustomBlocklistTab(
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = "No custom lists created.\nTap + to create a list.",
+                    text = stringResource(R.string.blocklist_no_custom_lists),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
@@ -285,7 +286,7 @@ private fun CustomListItem(
             IconButton(onClick = onDelete) {
                 Icon(
                     imageVector = Icons.Default.Delete,
-                    contentDescription = "Delete",
+                    contentDescription = stringResource(R.string.delete),
                     tint = MaterialTheme.colorScheme.error
                 )
             }
@@ -307,14 +308,14 @@ private fun AddListDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Create List") },
+        title = { Text(stringResource(R.string.list_create_title)) },
         text = {
             Column {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("List Name") },
-                    placeholder = { Text("e.g., Work Distractions") },
+                    label = { Text(stringResource(R.string.list_name_label)) },
+                    placeholder = { Text(stringResource(R.string.list_name_placeholder)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -322,8 +323,8 @@ private fun AddListDialog(
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
-                    label = { Text("Description (optional)") },
-                    placeholder = { Text("e.g., Sites to block during work") },
+                    label = { Text(stringResource(R.string.list_description_label)) },
+                    placeholder = { Text(stringResource(R.string.list_description_placeholder)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -334,12 +335,12 @@ private fun AddListDialog(
                 onClick = { onAdd(name, description) },
                 enabled = name.isNotBlank()
             ) {
-                Text("Create")
+                Text(stringResource(R.string.list_create_action))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.cancel))
             }
         }
     )

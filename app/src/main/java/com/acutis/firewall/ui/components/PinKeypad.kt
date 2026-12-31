@@ -142,7 +142,7 @@ private fun Keypad(
             IconButton(onClick = onBackspace, modifier = Modifier.size(72.dp)) {
                 Icon(
                     Icons.AutoMirrored.Filled.Backspace,
-                    contentDescription = "Delete"
+                    contentDescription = stringResource(R.string.action_backspace)
                 )
             }
             KeypadKey("0") { onDigit('0') }
@@ -151,7 +151,7 @@ private fun Keypad(
                 enabled = confirmEnabled,
                 modifier = Modifier.size(72.dp)
             ) {
-                Text("OK")
+                Text(stringResource(R.string.ok))
             }
         }
     }

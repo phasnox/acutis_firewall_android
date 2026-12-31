@@ -130,4 +130,127 @@
     <string name="schedule_end_time">End time</string>
     <string name="schedule_days">Days</string>
 
+    <!-- Shared actions -->
+    <string name="ok">OK</string>
+    <string name="action_back">Back</string>
+    <string name="action_backspace">Backspace</string>
+    <string name="add">Add</string>
+    <string name="download_failed">download failed</string>
+
+    <!-- Home -->
+    <string name="home_download_prompt_title">Download blocklists?</string>
+    <string name="home_download_prompt_message">Acutis Firewall blocks domains using rule lists hosted on GitHub. Download them now to start filtering, or skip and enable categories later in Blocked Sites.</string>
+    <string name="home_download_prompt_confirm">Download</string>
+    <string name="home_download_prompt_dismiss">Not now</string>
+    <string name="home_lockdown_title">VPN Lockdown Mode Detected</string>
+    <string name="home_lockdown_message">\"Block connections without VPN\" is enabled in your device settings. Acutis Firewall only filters DNS traffic, so other connections may be blocked.\n\nDisable \"Block connections without VPN\" in VPN settings to fix this.</string>
+    <string name="home_lockdown_open_settings">Open VPN Settings</string>
+    <string name="home_activating">Activating...</string>
+    <string name="home_deactivating">Deactivating...</string>
+    <string name="home_update_blocklists">Update Blocklists</string>
+    <string name="home_tap_shield_enable">Tap the shield to enable protection</string>
+    <string name="home_tap_shield_disable">Tap the shield to disable protection</string>
+    <string name="home_protection_enabled">Protection enabled</string>
+    <string name="home_protection_disabled">Protection disabled</string>
+    <string name="home_status_setting_up">Setting up blocklists...</string>
+    <string name="home_status_updating">Updating blocklists...</string>
+    <string name="home_status_downloading">Downloading filter for %1$s...</string>
+    <string name="home_result_title_nothing">Nothing to Update</string>
+    <string name="home_result_title_failed">Update Failed</string>
+    <string name="home_result_title_incomplete">Update Incomplete</string>
+    <string name="home_result_title_complete">Update Complete</string>
+    <string name="home_result_title_start_refused">Could Not Start Firewall</string>
+    <string name="home_result_message_nothing">All categories are disabled. Enable a category in Blocked Sites to download its rules.</string>
+    <string name="home_result_message_downloaded">Downloaded %1$d domains</string>
+    <string name="home_result_message_failed_header">Failed:</string>
+    <string name="home_result_message_start_refused">Android refused to start the firewall service (%1$s). Please try again.</string>
+    <string name="home_result_message_error">Error downloading blocklists: %1$s</string>
+    <string name="home_result_line">%1$s: %2$s</string>
+
+    <!-- Settings -->
+    <string name="settings_download_complete_title">Download Complete</string>
+    <string name="settings_section_blocklists">Blocklists</string>
+    <string name="settings_download_blocklists">Download Blocklists</string>
+    <string name="settings_download_blocklists_description">Download latest blocklists from online sources</string>
+    <string name="settings_section_security">Security</string>
+    <string name="settings_pin_description">Require PIN to change settings</string>
+    <string name="settings_change_pin_description">Update your security PIN</string>
+    <string name="settings_section_startup">Startup</string>
+    <string name="settings_auto_start">Auto-start on boot</string>
+    <string name="settings_auto_start_description">Start firewall when device boots</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_app_name">App Name</string>
+    <string name="settings_blocklist_sources">Blocklist sources: StevenBlack/hosts, URLhaus</string>
+    <string name="settings_downloading_list">Downloading %1$s list...</string>
+    <string name="settings_download_result">Downloaded %1$d domains\n%2$s</string>
+
+    <!-- Blocked sites -->
+    <string name="blocklist_download_failed_title">Download failed</string>
+    <string name="blocklist_download_failed_message">Could not download the %1$s blocklist.\n\n%2$s\n\nThe category is enabled but currently has no rules. Tap \"Update Blocklists\" on the home screen to retry.</string>
+    <string name="blocklist_adult_description">Block adult and pornographic websites</string>
+    <string name="blocklist_malware_description">Block known malware and phishing sites</string>
+    <string name="blocklist_gambling_description">Block gambling and betting websites</string>
+    <string name="blocklist_social_media_description">Block social media platforms</string>
+    <string name="blocklist_no_custom_lists">No custom lists created.\nTap + to create a list.</string>
+    <string name="blocklist_add_list">Add list</string>
+    <string name="blocklist_downloading">Downloading...</string>
+    <plurals name="blocklist_sites_count">
+        <item quantity="one">%1$d site</item>
+        <item quantity="other">%1$d sites</item>
+    </plurals>
+    <string name="category_adult">Adult</string>
+    <string name="category_malware">Malware</string>
+    <string name="category_gambling">Gambling</string>
+    <string name="category_social">Social</string>
+    <string name="category_custom">Custom</string>
+    <string name="list_create_title">Create List</string>
+    <string name="list_name_label">List Name</string>
+    <string name="list_name_placeholder">e.g., Work Distractions</string>
+    <string name="list_description_label">Description (optional)</string>
+    <string name="list_description_placeholder">e.g., Sites to block during work</string>
+    <string name="list_create_action">Create</string>
+    <string name="domain_label">Domain</string>
+    <string name="list_loading">Loading...</string>
+    <string name="list_not_found">List not found</string>
+    <string name="list_add_domain">Add domain</string>
+    <string name="list_no_domains">No domains in this list.\nTap + to add a domain.</string>
+    <plurals name="list_domain_count">
+        <item quantity="one">%1$d domain in this list</item>
+        <item quantity="other">%1$d domains in this list</item>
+    </plurals>
+
+    <!-- Time rules -->
+    <string name="time_rules_add_rule">Add rule</string>
+    <string name="time_rules_empty">No time rules set.\nTap + to create a rule.</string>
+    <string name="time_rules_edit_title">Edit Rule</string>
+    <string name="time_rules_add_title">Add Rule</string>
+    <string name="time_rules_apply_to">Apply to</string>
+    <string name="time_rules_category_label">Category</string>
+    <string name="time_rules_custom_list_label">Custom List</string>
+    <string name="time_rules_select_category">Select category</string>
+    <string name="time_rules_select_list">Select list</string>
+    <string name="time_rules_no_custom_lists">No custom lists available. Create a custom list first.</string>
+    <string name="time_rules_action">Action</string>
+    <string name="time_rules_rule_type">Rule Type</string>
+    <string name="time_rules_daily_limit_value">Daily limit: %1$d minutes</string>
+    <string name="time_rules_target_category">Category: %1$s</string>
+    <string name="time_rules_target_list">List: %1$s</string>
+    <string name="time_rules_unknown_list">Unknown List</string>
+    <string name="time_rules_all_sites">All sites</string>
+    <string name="time_rules_description_daily_limit">%1$s for %2$d min/day</string>
+    <string name="time_rules_description_schedule">%1$s from %2$s to %3$s</string>
+    <string name="time_rules_every_day">Every day</string>
+    <string name="time_rules_weekdays">Weekdays</string>
+    <string name="time_rules_weekends">Weekends</string>
+    <string name="action_block">Block</string>
+    <string name="action_allow">Allow</string>
+
+    <!-- Notifications -->
+    <string name="warning_channel_name">Firewall Warnings</string>
+    <string name="warning_channel_description">Important warnings about firewall configuration</string>
+    <string name="lockdown_notification_title">VPN Lockdown Mode Detected</string>
+    <string name="lockdown_notification_text">\"Block connections without VPN\" is enabled. This may cause internet issues.</string>
+    <string name="lockdown_notification_big_text">\"Block connections without VPN\" is enabled in your device settings. Acutis Firewall only filters DNS traffic, so other connections may be blocked. Tap to open VPN settings and disable this option.</string>
+
 </resources>

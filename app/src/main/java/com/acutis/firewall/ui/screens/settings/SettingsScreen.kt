@@ -35,6 +35,7 @@ import com.acutis.firewall.R
 import com.acutis.firewall.service.parseDnsServerAddress
 import com.acutis.firewall.ui.components.PinDialog
 import com.acutis.firewall.ui.components.PinSetupDialog
+import com.acutis.firewall.ui.screens.categoryLabel
 import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -77,7 +78,7 @@ fun SettingsScreen(
             text = { Text(stringResource(R.string.uninstall_protection_needs_pin_message)) },
             confirmButton = {
                 TextButton(onClick = viewModel::dismissUninstallProtectionNeedsPinDialog) {
-                    Text("OK")
+                    Text(stringResource(R.string.ok))
                 }
             }
         )
@@ -99,7 +100,9 @@ fun SettingsScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = viewModel::clearUninstallProtectionError) { Text("OK") }
+                TextButton(onClick = viewModel::clearUninstallProtectionError) {
+                    Text(stringResource(R.string.ok))
+                }
             }
         )
     }
@@ -140,11 +143,28 @@ fun SettingsScreen(
     if (uiState.lastDownloadResult != null) {
         AlertDialog(
             onDismissRequest = viewModel::clearDownloadResult,
-            title = { Text("Download Complete") },
-            text = { Text(uiState.lastDownloadResult!!) },
+            title = { Text(stringResource(R.string.settings_download_complete_title)) },
+            text = {
+                val result = uiState.lastDownloadResult!!
+                // map, not joinToString's transform: composable calls need an inline lambda.
+                val lines = result.categories.map {
+                    stringResource(
+                        R.string.home_result_line,
+                        categoryLabel(it.category),
+                        it.domainsAdded.toString()
+                    )
+                }
+                Text(
+                    stringResource(
+                        R.string.settings_download_result,
+                        result.totalDomains,
+                        lines.joinToString(", ")
+                    )
+                )
+            },
             confirmButton = {
                 TextButton(onClick = viewModel::clearDownloadResult) {
-                    Text("OK")
+                    Text(stringResource(R.string.ok))
                 }
             }
         )
@@ -156,7 +176,10 @@ fun SettingsScreen(
                 title = { Text(stringResource(R.string.settings)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.action_back)
+                        )
                     }
                 }
             )
@@ -168,18 +191,16 @@ fun SettingsScreen(
                 .padding(padding)
         ) {
             item {
-                SettingsSection(title = "Blocklists")
+                SettingsSection(title = stringResource(R.string.settings_section_blocklists))
             }
 
             item {
                 SettingsDownloadItem(
                     icon = Icons.Default.CloudDownload,
-                    title = "Download Blocklists",
-                    description = if (uiState.isDownloading) {
-                        uiState.downloadProgress
-                    } else {
-                        "Download latest blocklists from online sources"
-                    },
+                    title = stringResource(R.string.settings_download_blocklists),
+                    description = uiState.downloadProgressCategory?.let {
+                        stringResource(R.string.settings_downloading_list, categoryLabel(it))
+                    } ?: stringResource(R.string.settings_download_blocklists_description),
                     isLoading = uiState.isDownloading,
                     onClick = viewModel::downloadBlocklists
                 )
@@ -227,14 +248,14 @@ fun SettingsScreen(
             }
 
             item {
-                SettingsSection(title = "Security")
+                SettingsSection(title = stringResource(R.string.settings_section_security))
             }
 
             item {
                 SettingsSwitchItem(
                     icon = Icons.Default.Lock,
                     title = stringResource(R.string.enable_pin),
-                    description = "Require PIN to change settings",
+                    description = stringResource(R.string.settings_pin_description),
                     checked = uiState.isPinEnabled,
                     onCheckedChange = viewModel::onPinToggle
                 )
@@ -245,7 +266,7 @@ fun SettingsScreen(
                     SettingsClickableItem(
                         icon = Icons.Default.Key,
                         title = stringResource(R.string.change_pin),
-                        description = "Update your security PIN",
+                        description = stringResource(R.string.settings_change_pin_description),
                         onClick = viewModel::onChangePin
                     )
                 }
@@ -287,14 +308,14 @@ fun SettingsScreen(
             }
 
             item {
-                SettingsSection(title = "Startup")
+                SettingsSection(title = stringResource(R.string.settings_section_startup))
             }
 
             item {
                 SettingsSwitchItem(
                     icon = Icons.Default.PowerSettingsNew,
-                    title = "Auto-start on boot",
-                    description = "Start firewall when device boots",
+                    title = stringResource(R.string.settings_auto_start),
+                    description = stringResource(R.string.settings_auto_start_description),
                     checked = uiState.autoStartEnabled,
                     onCheckedChange = viewModel::onAutoStartToggle
                 )
@@ -305,13 +326,13 @@ fun SettingsScreen(
             }
 
             item {
-                SettingsSection(title = "About")
+                SettingsSection(title = stringResource(R.string.settings_section_about))
             }
 
             item {
                 SettingsInfoItem(
                     icon = Icons.Default.Info,
-                    title = "Version",
+                    title = stringResource(R.string.settings_version),
                     value = versionName
                 )
             }
@@ -319,8 +340,8 @@ fun SettingsScreen(
             item {
                 SettingsInfoItem(
                     icon = Icons.Default.Shield,
-                    title = "App Name",
-                    value = "Acutis Firewall"
+                    title = stringResource(R.string.settings_app_name),
+                    value = stringResource(R.string.app_name)
                 )
             }
 
@@ -345,7 +366,7 @@ fun SettingsScreen(
 
             item {
                 Text(
-                    text = "Blocklist sources: StevenBlack/hosts, URLhaus",
+                    text = stringResource(R.string.settings_blocklist_sources),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp)

@@ -12,9 +12,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.acutis.firewall.R
 import com.acutis.firewall.data.db.entities.BlockedSite
 import com.acutis.firewall.ui.components.AddDomainDialog
 import com.acutis.firewall.ui.components.PinDialog
@@ -45,17 +48,25 @@ fun CustomListDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(uiState.list?.name ?: "Loading...") },
+                title = {
+                    Text(uiState.list?.name ?: stringResource(R.string.list_loading))
+                },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.action_back)
+                        )
                     }
                 }
             )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = viewModel::showAddDomainDialog) {
-                Icon(Icons.Default.Add, contentDescription = "Add domain")
+                Icon(
+                    Icons.Default.Add,
+                    contentDescription = stringResource(R.string.list_add_domain)
+                )
             }
         }
     ) { padding ->
@@ -76,7 +87,7 @@ fun CustomListDetailScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "List not found",
+                    text = stringResource(R.string.list_not_found),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.error
                 )
@@ -108,7 +119,11 @@ fun CustomListDetailScreen(
 
                 // Domain count
                 Text(
-                    text = "${uiState.sites.size} domain${if (uiState.sites.size != 1) "s" else ""} in this list",
+                    text = pluralStringResource(
+                        R.plurals.list_domain_count,
+                        uiState.sites.size,
+                        uiState.sites.size
+                    ),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
@@ -130,7 +145,7 @@ fun CustomListDetailScreen(
                             )
                             Spacer(modifier = Modifier.height(16.dp))
                             Text(
-                                text = "No domains in this list.\nTap + to add a domain.",
+                                text = stringResource(R.string.list_no_domains),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
@@ -191,7 +206,7 @@ private fun DomainListItem(
             IconButton(onClick = onDelete) {
                 Icon(
                     imageVector = Icons.Default.Delete,
-                    contentDescription = "Delete",
+                    contentDescription = stringResource(R.string.delete),
                     tint = MaterialTheme.colorScheme.error
                 )
             }

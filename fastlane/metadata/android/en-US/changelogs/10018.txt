@@ -1,0 +1,2 @@
+• Added in-app translations for Spanish, Portuguese, French, Italian, Japanese and Simplified Chinese, and completed Polish
+• Every dialog, button and notification now follows the device language

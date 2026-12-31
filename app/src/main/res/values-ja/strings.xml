@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Acutis Firewall</string>
+    <string name="vpn_notification_title">ファイアウォールは動作中です</string>
+    <string name="vpn_notification_text">有害なコンテンツからデバイスを保護しています</string>
+    <string name="vpn_channel_name">ファイアウォールの状態</string>
+    <string name="vpn_channel_description">ファイアウォールが動作中のときに通知します</string>
+
+    <!-- VPN conflict -->
+    <string name="vpn_conflict_title">別の VPN が有効です</string>
+    <string name="vpn_conflict_message">別のアプリが VPN 接続を使用しているため、Acutis Firewall でフィルタリングできません。別の VPN をオフにしてから、Acutis Firewall をもう一度オンにしてください。</string>
+    <string name="enable_firewall">ファイアウォールをオンにする</string>
+    <string name="disable_firewall">ファイアウォールをオフにする</string>
+    <string name="firewall_enabled">ファイアウォールはオンです</string>
+    <string name="firewall_disabled">ファイアウォールはオフです</string>
+    <string name="blocked_sites">ブロック対象のサイト</string>
+    <string name="time_rules">時間ルール</string>
+    <string name="settings">設定</string>
+    <string name="add_site">サイトを追加</string>
+    <string name="remove_site">サイトを削除</string>
+    <string name="enter_domain">ドメインを入力</string>
+    <string name="pin_required">PIN が必要です</string>
+    <string name="enter_pin">PIN を入力</string>
+    <string name="set_pin">PIN を設定</string>
+    <string name="confirm_pin">PIN を再入力</string>
+    <string name="pin_mismatch">PIN が一致しません</string>
+    <string name="incorrect_pin">PIN が正しくありません</string>
+    <string name="forgot_pin">PIN をお忘れですか？</string>
+    <string name="pin_set_success">PIN を設定しました</string>
+    <string name="enable_pin">PIN による保護を有効にする</string>
+    <string name="change_pin">PIN を変更</string>
+    <string name="adult_content">アダルトコンテンツ</string>
+    <string name="malware">マルウェアとフィッシング</string>
+    <string name="gambling">ギャンブル</string>
+    <string name="social_media">SNS</string>
+    <string name="custom_blocklist">カスタムブロックリスト</string>
+    <string name="default_blocklists">標準のブロックリスト</string>
+    <string name="sites_blocked_count">ブロック対象のサイト数：%d 件</string>
+    <string name="add_time_rule">時間ルールを追加</string>
+    <string name="daily_limit">1 日の上限</string>
+    <string name="schedule">スケジュール</string>
+    <string name="cancel">キャンセル</string>
+    <string name="save">保存</string>
+    <string name="delete">削除</string>
+    <string name="home">ホーム</string>
+
+    <!-- Uninstall protection -->
+    <string name="device_admin_label">Acutis Firewall のアンインストール防止</string>
+    <string name="device_admin_description">この機能が有効な間は、Acutis Firewall のアンインストールが制限されます。設定で無効にすると、Acutis Firewall に警告が表示されます。通常のデバイス管理アプリとしては、他のデバイス管理機能を使用しません。デバイス所有者（Device Owner）として設定した場合は、指定した時間帯に選択したアプリを一時停止することもできます。</string>
+    <string name="uninstall_protection">アンインストール防止</string>
+    <string name="uninstall_protection_summary">このアプリのアンインストールを防ぐ</string>
+    <string name="uninstall_protection_explanation">Android でアンインストールを防ぐには、Acutis Firewall にデバイス管理者権限が必要です。デバイス所有者（Device Owner）として設定した場合は、指定した時間帯に選択したアプリを一時停止することもできます。保護を解除するには、Acutis Firewall で PIN を入力してこの機能をオフにしてください。画面のロック、パスワードの変更、データの消去は行いません。</string>
+    <string name="uninstall_protection_needs_pin_title">先に PIN を設定してください</string>
+    <string name="uninstall_protection_needs_pin_message">アンインストール防止の解除には保護者用 PIN を使用します。この機能をオンにする前に PIN を設定してください。</string>
+    <string name="uninstall_protection_disable_warning">この機能を無効にすると、Acutis Firewall をアンインストールできるようになり、保護者に通知されます。正規の手順で解除するには、Acutis Firewall を開き、設定で保護者用 PIN を入力してください。</string>
+    <string name="uninstall_protection_gate_title">保護者に確認してください</string>
+    <string name="uninstall_protection_gate_message">アンインストール防止を解除するには、保護者用 PIN を入力してください。</string>
+    <string name="uninstall_protection_removed_title">アンインストール防止が解除されました</string>
+    <string name="uninstall_protection_removed_message">Acutis Firewall のデバイス管理者権限が無効になり、アプリをアンインストールできる状態です。アンインストールを防ぐには、保護を再度オンにしてください。</string>
+    <string name="uninstall_protection_turn_back_on">再度オンにする</string>
+    <string name="uninstall_protection_unavailable">このデバイスはアンインストール防止に対応していません。</string>
+    <string name="uninstall_protection_disable_failed">アンインストール防止を解除できませんでした。設定 &gt; セキュリティ &gt; デバイス管理アプリから解除してください。</string>
+    <string name="incorrect_pin_attempts_left">PIN が正しくありません（あと %1$d 回）</string>
+    <string name="dismiss">閉じる</string>
+    <string name="pin_required_to_change">変更するには PIN が必要です</string>
+
+    <!-- Donation -->
+    <string name="support_title">プロジェクトを支援</string>
+    <string name="support_description">Acutis Firewall は無料で、広告の表示やトラッキングは行いません。ご家族のお役に立てましたら、ビットコインで開発をご支援いただけます。</string>
+    <string name="copy_address">アドレスをコピー</string>
+    <string name="address_copied">アドレスをクリップボードにコピーしました</string>
+    <string name="open_in_wallet">ウォレットを開く</string>
+    <string name="no_bitcoin_wallet">ビットコインウォレットがインストールされていないため、代わりにアドレスをコピーしました。</string>
+    <string name="donation_instructions">寄付の方法</string>
+
+    <!-- DNS server -->
+    <string name="network">ネットワーク</string>
+    <string name="dns_server">DNS サーバー</string>
+    <string name="dns_server_automatic">自動（ネットワークの既定値）</string>
+    <string name="dns_server_dialog_title">カスタム DNS サーバー</string>
+    <string name="dns_server_hint">IPv4 または IPv6。DNS を自動設定するには空欄にしてください。</string>
+    <string name="dns_server_invalid">有効な IPv4 または IPv6 アドレスを入力してください</string>
+
+    <!-- Apps kept out of the VPN -->
+    <string name="excluded_apps">除外するアプリ</string>
+    <plurals name="excluded_apps_summary">
+        <item quantity="other">%1$d 個のアプリが VPN を経由せずに接続します</item>
+    </plurals>
+    <string name="excluded_apps_warning">除外したアプリは VPN を経由せずに接続するため、DNS クエリはフィルタリングされず、時間ルールも適用されません。ワイヤレス接続の Android Auto など、ファイアウォールをオンにすると動作しなくなるアプリだけを除外してください。ブラウザは絶対に除外しないでください。</string>
+    <string name="excluded_apps_always">常に除外</string>
+    <string name="excluded_apps_add">アプリを追加</string>
+    <string name="excluded_apps_add_item">追加</string>
+    <string name="excluded_apps_remove_item">除外を解除</string>
+
+    <!-- What the filter can and cannot reach -->
+    <string name="filtering_limits_title">フィルタリングの対象</string>
+    <string name="filtering_limits_body">Acutis は、スマートフォンの DNS リゾルバと主要な公開 DNS リゾルバに送られる DNS クエリをフィルタリングし、これらのリゾルバが暗号化 DNS に使用するホスト名をブロックします。別のアドレスで独自の暗号化 DNS リゾルバ（DNS over HTTPS または TLS）を使うアプリや、コードに直接記述された IP アドレスに接続するアプリは対象外です。ブラウザでもフィルタリングが機能するよう、Android の「プライベート DNS」と Chrome の「セキュア DNS」をオフにしてください。</string>
+
+    <!-- Scheduled app blocking (Device Owner) -->
+    <string name="app_blocking">アプリのブロック</string>
+    <string name="app_blocking_summary">指定した時間帯に選択したアプリを一時停止する</string>
+    <string name="app_blocking_owner_required">デバイス所有者モードが必要です</string>
+    <string name="app_blocking_disable_failed">アンインストール防止を解除できませんでした。Acutis Firewall でもう一度お試しください。</string>
+    <string name="app_blocking_owner_info">スケジュールに従ってアプリをブロックするには、デバイス所有者（Device Owner）モードが必要です。デバイスを出荷時の設定にリセットした直後、アカウントを追加する前に設定してください。Acutis Firewall をデバイス所有者に設定するまで、ルールは保存されますが適用されません。</string>
+    <string name="app_blocking_guide">デバイス所有者モードの設定ガイド</string>
+    <string name="app_blocking_pin_info">先に PIN を設定してください。保護者用 PIN はアプリのブロックルールの変更や削除を防ぎます。PIN を設定するまでルールは追加できません。</string>
+    <string name="app_blocking_empty">アプリのルールはまだありません。ルールを追加すると、指定した時間帯にアプリを一時停止できます。</string>
+    <string name="app_blocking_add">アプリのルールを追加</string>
+    <string name="app_blocking_edit">アプリのルールを編集</string>
+    <string name="app_blocking_choose">アプリを選択</string>
+    <string name="app_blocking_no_apps">選択できるアプリがありません</string>
+    <string name="app_blocking_invalid_time">開始時刻と終了時刻は別の時刻にしてください</string>
+    <string name="app_blocking_invalid_days">曜日を 1 つ以上選択してください</string>
+    <string name="app_blocking_alarm_warning">正確なアラームが許可されていないため、アプリのブロックの開始や終了が遅れたり、指定した時間帯にブロックされなかったりすることがあります。</string>
+    <string name="app_blocking_alarm_settings">アラームの設定を開く</string>
+    <string name="app_blocking_failures">Android で次のアプリをブロックできませんでした：%1$s</string>
+    <string name="app_blocking_back">戻る</string>
+    <string name="app_blocking_overnight">翌日に終了</string>
+
+    <!-- Shared schedule controls -->
+    <string name="schedule_start">開始</string>
+    <string name="schedule_end">終了</string>
+    <string name="schedule_start_time">開始時刻</string>
+    <string name="schedule_end_time">終了時刻</string>
+    <string name="schedule_days">曜日</string>
+
+    <!-- Shared actions -->
+    <string name="ok">OK</string>
+    <string name="action_back">戻る</string>
+    <string name="action_backspace">1 文字削除</string>
+    <string name="add">追加</string>
+    <string name="download_failed">ダウンロードに失敗しました</string>
+
+    <!-- Home -->
+    <string name="home_download_prompt_title">ブロックリストをダウンロードしますか？</string>
+    <string name="home_download_prompt_message">Acutis Firewall は GitHub で公開されているルールリストを使ってドメインをブロックします。フィルタリングを開始するには今すぐダウンロードしてください。スキップして、後で「ブロック対象のサイト」でカテゴリを有効にすることもできます。</string>
+    <string name="home_download_prompt_confirm">ダウンロード</string>
+    <string name="home_download_prompt_dismiss">後で</string>
+    <string name="home_lockdown_title">VPN ロックダウンモードが検出されました</string>
+    <string name="home_lockdown_message">デバイスの設定で「VPN なしでの接続をブロック」が有効になっています。Acutis Firewall は DNS トラフィックのみをフィルタリングするため、他の接続がブロックされる可能性があります。\n\nこの問題を解消するには、VPN の設定で「VPN なしでの接続をブロック」を無効にしてください。</string>
+    <string name="home_lockdown_open_settings">VPN の設定を開く</string>
+    <string name="home_activating">有効にしています...</string>
+    <string name="home_deactivating">無効にしています...</string>
+    <string name="home_update_blocklists">ブロックリストを更新</string>
+    <string name="home_tap_shield_enable">シールドをタップして保護を有効にする</string>
+    <string name="home_tap_shield_disable">シールドをタップして保護を無効にする</string>
+    <string name="home_protection_enabled">保護は有効です</string>
+    <string name="home_protection_disabled">保護は無効です</string>
+    <string name="home_status_setting_up">ブロックリストを準備しています...</string>
+    <string name="home_status_updating">ブロックリストを更新しています...</string>
+    <string name="home_status_downloading">%1$s のフィルターをダウンロードしています...</string>
+    <string name="home_result_title_nothing">更新する内容はありません</string>
+    <string name="home_result_title_failed">更新に失敗しました</string>
+    <string name="home_result_title_incomplete">更新が不完全です</string>
+    <string name="home_result_title_complete">更新が完了しました</string>
+    <string name="home_result_title_start_refused">ファイアウォールを開始できませんでした</string>
+    <string name="home_result_message_nothing">すべてのカテゴリが無効です。ルールをダウンロードするには、「ブロック対象のサイト」でカテゴリを有効にしてください。</string>
+    <string name="home_result_message_downloaded">%1$d 件のドメインをダウンロードしました</string>
+    <string name="home_result_message_failed_header">失敗：</string>
+    <string name="home_result_message_start_refused">Android がファイアウォールサービスの開始を拒否しました（%1$s）。もう一度お試しください。</string>
+    <string name="home_result_message_error">ブロックリストのダウンロード中にエラーが発生しました：%1$s</string>
+    <string name="home_result_line">%1$s：%2$s</string>
+
+    <!-- Settings -->
+    <string name="settings_download_complete_title">ダウンロードが完了しました</string>
+    <string name="settings_section_blocklists">ブロックリスト</string>
+    <string name="settings_download_blocklists">ブロックリストをダウンロード</string>
+    <string name="settings_download_blocklists_description">最新のブロックリストをオンラインからダウンロードします</string>
+    <string name="settings_section_security">セキュリティ</string>
+    <string name="settings_pin_description">設定の変更に PIN を要求する</string>
+    <string name="settings_change_pin_description">セキュリティ PIN を更新する</string>
+    <string name="settings_section_startup">起動時</string>
+    <string name="settings_auto_start">起動時に自動で開始</string>
+    <string name="settings_auto_start_description">デバイスの起動時にファイアウォールを開始します</string>
+    <string name="settings_section_about">このアプリについて</string>
+    <string name="settings_version">バージョン</string>
+    <string name="settings_app_name">アプリ名</string>
+    <string name="settings_blocklist_sources">ブロックリストの提供元: StevenBlack/hosts, URLhaus</string>
+    <string name="settings_downloading_list">%1$s のリストをダウンロードしています...</string>
+    <string name="settings_download_result">%1$d 件のドメインをダウンロードしました\n%2$s</string>
+
+    <!-- Blocked sites -->
+    <string name="blocklist_download_failed_title">ダウンロードに失敗しました</string>
+    <string name="blocklist_download_failed_message">%1$s のブロックリストをダウンロードできませんでした。\n\n%2$s\n\nこのカテゴリは有効ですが、現在ルールがありません。ホーム画面で「ブロックリストを更新」をタップして再試行してください。</string>
+    <string name="blocklist_adult_description">アダルトサイトやポルノサイトをブロックします</string>
+    <string name="blocklist_malware_description">既知のマルウェアサイトやフィッシングサイトをブロックします</string>
+    <string name="blocklist_gambling_description">ギャンブルや賭博のサイトをブロックします</string>
+    <string name="blocklist_social_media_description">SNS プラットフォームをブロックします</string>
+    <string name="blocklist_no_custom_lists">カスタムリストはありません。\n+ をタップしてリストを作成してください。</string>
+    <string name="blocklist_add_list">リストを追加</string>
+    <string name="blocklist_downloading">ダウンロードしています...</string>
+    <plurals name="blocklist_sites_count">
+        <item quantity="other">%1$d 件のサイト</item>
+    </plurals>
+    <string name="category_adult">アダルト</string>
+    <string name="category_malware">マルウェア</string>
+    <string name="category_gambling">ギャンブル</string>
+    <string name="category_social">SNS</string>
+    <string name="category_custom">カスタム</string>
+    <string name="list_create_title">リストを作成</string>
+    <string name="list_name_label">リスト名</string>
+    <string name="list_name_placeholder">例：仕事中の誘惑</string>
+    <string name="list_description_label">説明（省略可）</string>
+    <string name="list_description_placeholder">例：仕事中にブロックするサイト</string>
+    <string name="list_create_action">作成</string>
+    <string name="domain_label">ドメイン</string>
+    <string name="list_loading">読み込んでいます...</string>
+    <string name="list_not_found">リストが見つかりません</string>
+    <string name="list_add_domain">ドメインを追加</string>
+    <string name="list_no_domains">このリストにドメインはありません。\n+ をタップしてドメインを追加してください。</string>
+    <plurals name="list_domain_count">
+        <item quantity="other">このリストに %1$d 件のドメイン</item>
+    </plurals>
+
+    <!-- Time rules -->
+    <string name="time_rules_add_rule">ルールを追加</string>
+    <string name="time_rules_empty">時間ルールは設定されていません。\n+ をタップしてルールを作成してください。</string>
+    <string name="time_rules_edit_title">ルールを編集</string>
+    <string name="time_rules_add_title">ルールを追加</string>
+    <string name="time_rules_apply_to">適用対象</string>
+    <string name="time_rules_category_label">カテゴリ</string>
+    <string name="time_rules_custom_list_label">カスタムリスト</string>
+    <string name="time_rules_select_category">カテゴリを選択</string>
+    <string name="time_rules_select_list">リストを選択</string>
+    <string name="time_rules_no_custom_lists">利用できるカスタムリストがありません。先にカスタムリストを作成してください。</string>
+    <string name="time_rules_action">動作</string>
+    <string name="time_rules_rule_type">ルールの種類</string>
+    <string name="time_rules_daily_limit_value">1 日の上限：%1$d 分</string>
+    <string name="time_rules_target_category">カテゴリ：%1$s</string>
+    <string name="time_rules_target_list">リスト：%1$s</string>
+    <string name="time_rules_unknown_list">不明なリスト</string>
+    <string name="time_rules_all_sites">すべてのサイト</string>
+    <string name="time_rules_description_daily_limit">%1$s（1 日 %2$d 分）</string>
+    <string name="time_rules_description_schedule">%1$s（%2$s から %3$s まで）</string>
+    <string name="time_rules_every_day">毎日</string>
+    <string name="time_rules_weekdays">平日</string>
+    <string name="time_rules_weekends">週末</string>
+    <string name="action_block">ブロック</string>
+    <string name="action_allow">許可</string>
+
+    <!-- Notifications -->
+    <string name="warning_channel_name">ファイアウォールの警告</string>
+    <string name="warning_channel_description">ファイアウォールの設定に関する重要な警告</string>
+    <string name="lockdown_notification_title">VPN ロックダウンモードが検出されました</string>
+    <string name="lockdown_notification_text">「VPN なしでの接続をブロック」が有効です。インターネット接続に問題が発生する可能性があります。</string>
+    <string name="lockdown_notification_big_text">デバイスの設定で「VPN なしでの接続をブロック」が有効になっています。Acutis Firewall は DNS トラフィックのみをフィルタリングするため、他の接続がブロックされる可能性があります。タップして VPN の設定を開き、このオプションを無効にしてください。</string>
+
+</resources>

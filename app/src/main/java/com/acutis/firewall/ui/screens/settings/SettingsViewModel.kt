@@ -12,6 +12,8 @@ import com.acutis.firewall.data.preferences.SettingsDataStore
 import com.acutis.firewall.service.AppBlockManager
 import com.acutis.firewall.service.FirewallVpnService
 import com.acutis.firewall.service.VpnAppExclusions
+import com.acutis.firewall.ui.screens.CategoryOutcome
+import com.acutis.firewall.ui.screens.SettingsDownloadResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -35,8 +37,9 @@ data class SettingsUiState(
     val showUninstallProtectionNeedsPinDialog: Boolean = false,
     val uninstallProtectionError: Boolean = false,
     val isDownloading: Boolean = false,
-    val downloadProgress: String = "",
-    val lastDownloadResult: String? = null,
+    /** Category currently downloading; the screen resolves its wording. */
+    val downloadProgressCategory: BlockCategory? = null,
+    val lastDownloadResult: SettingsDownloadResult? = null,
     val excludedApps: List<ExcludedApp> = emptyList(),
     val addableApps: List<ExcludedApp> = emptyList(),
     val showExcludedAppsDialog: Boolean = false
@@ -419,53 +422,37 @@ class SettingsViewModel @Inject constructor(
             _uiState.update {
                 it.copy(
                     isDownloading = true,
-                    downloadProgress = "Downloading adult content list...",
+                    downloadProgressCategory = BlockCategory.ADULT,
                     lastDownloadResult = null
                 )
             }
 
             var totalDomains = 0
-            val results = mutableListOf<String>()
+            val categories = mutableListOf<CategoryOutcome>()
 
-            // Download adult content list
-            val adultResult = blocklistDownloader.downloadAndSaveBlocklist(BlockCategory.ADULT)
-            if (adultResult.success) {
-                totalDomains += adultResult.domainsAdded
-                results.add("Adult: ${adultResult.domainsAdded}")
-            }
-
-            _uiState.update { it.copy(downloadProgress = "Downloading malware list...") }
-
-            // Download malware list
-            val malwareResult = blocklistDownloader.downloadAndSaveBlocklist(BlockCategory.MALWARE)
-            if (malwareResult.success) {
-                totalDomains += malwareResult.domainsAdded
-                results.add("Malware: ${malwareResult.domainsAdded}")
-            }
-
-            _uiState.update { it.copy(downloadProgress = "Downloading gambling list...") }
-
-            // Download gambling list
-            val gamblingResult = blocklistDownloader.downloadAndSaveBlocklist(BlockCategory.GAMBLING)
-            if (gamblingResult.success) {
-                totalDomains += gamblingResult.domainsAdded
-                results.add("Gambling: ${gamblingResult.domainsAdded}")
-            }
-
-            _uiState.update { it.copy(downloadProgress = "Downloading social media list...") }
-
-            // Download social media list
-            val socialMediaResult = blocklistDownloader.downloadAndSaveBlocklist(BlockCategory.SOCIAL_MEDIA)
-            if (socialMediaResult.success) {
-                totalDomains += socialMediaResult.domainsAdded
-                results.add("Social Media: ${socialMediaResult.domainsAdded}")
+            val ordered = listOf(
+                BlockCategory.ADULT,
+                BlockCategory.MALWARE,
+                BlockCategory.GAMBLING,
+                BlockCategory.SOCIAL_MEDIA
+            )
+            for (category in ordered) {
+                _uiState.update { it.copy(downloadProgressCategory = category) }
+                val result = blocklistDownloader.downloadAndSaveBlocklist(category)
+                if (result.success) {
+                    totalDomains += result.domainsAdded
+                    categories.add(CategoryOutcome(category, result.domainsAdded))
+                }
             }
 
             _uiState.update {
                 it.copy(
                     isDownloading = false,
-                    downloadProgress = "",
-                    lastDownloadResult = "Downloaded $totalDomains domains\n${results.joinToString(", ")}"
+                    downloadProgressCategory = null,
+                    lastDownloadResult = SettingsDownloadResult(
+                        totalDomains = totalDomains,
+                        categories = categories.toList()
+                    )
                 )
             }
         }
