@@ -84,4 +84,46 @@
     <!-- What the filter can and cannot reach -->
     <string name="filtering_limits_title">Zakres filtrowania</string>
     <string name="filtering_limits_body">Acutis filtruje zapytania DNS wysyłane do domyślnego serwera DNS telefonu oraz do dobrze znanych publicznych serwerów DNS. Aplikacja, która używa własnego szyfrowanego serwera DNS (DNS over HTTPS lub TLS) lub łączy się z wpisanym na stałe adresem IP, nie jest filtrowana. Wyłącz prywatną sieć DNS w Androidzie i bezpieczny DNS w Chrome, aby przeglądarki pozostały objęte filtrowaniem.</string>
+    <!-- Excluded apps -->
+    <string name="excluded_apps">Wykluczone aplikacje</string>
+    <plurals name="excluded_apps_summary">
+        <item quantity="one">%1$d aplikacja omija VPN</item>
+        <item quantity="few">%1$d aplikacje omijają VPN</item>
+        <item quantity="many">%1$d aplikacji omija VPN</item>
+        <item quantity="other">%1$d aplikacji omija VPN</item>
+    </plurals>
+    <string name="excluded_apps_warning">Wykluczone aplikacje łączą się poza VPN, więc ich zapytania DNS nie są filtrowane i nie obowiązują ich reguły czasowe. Wykluczaj tylko aplikacje, które przestają działać przy włączonej zaporze, na przykład bezprzewodowy Android Auto. Nigdy nie wykluczaj przeglądarki.</string>
+    <string name="excluded_apps_always">Zawsze wykluczone</string>
+    <string name="excluded_apps_add">Dodaj aplikację</string>
+    <string name="excluded_apps_add_item">Dodaj</string>
+    <string name="excluded_apps_remove_item">Usuń</string>
+
+    <!-- Scheduled app blocking (Device Owner) -->
+    <string name="app_blocking">Blokowanie aplikacji</string>
+    <string name="app_blocking_summary">Wstrzymuj wybrane aplikacje według harmonogramu</string>
+    <string name="app_blocking_owner_required">Wymaga trybu Device Owner</string>
+    <string name="app_blocking_disable_failed">Nie udało się wyłączyć ochrony przed odinstalowaniem. Spróbuj ponownie w Acutis Firewall.</string>
+    <string name="app_blocking_owner_info">Zaplanowane blokowanie aplikacji wymaga trybu Device Owner, który konfiguruje się na świeżo zresetowanym urządzeniu bez dodanych kont. Dopóki Acutis Firewall nie jest właścicielem urządzenia, reguły są zapisywane, ale nie egzekwowane.</string>
+    <string name="app_blocking_guide">Przewodnik konfiguracji trybu Device Owner</string>
+    <string name="app_blocking_pin_info">Najpierw ustaw kod PIN. Kod PIN rodzica chroni reguły blokowania aplikacji przed zmianą lub usunięciem, a do czasu ustawienia kodu PIN nie można dodawać reguł.</string>
+    <string name="app_blocking_empty">Brak reguł aplikacji. Dodaj regułę, aby wstrzymywać aplikację w zaplanowanym oknie.</string>
+    <string name="app_blocking_add">Dodaj regułę aplikacji</string>
+    <string name="app_blocking_edit">Edytuj regułę aplikacji</string>
+    <string name="app_blocking_choose">Wybierz aplikację</string>
+    <string name="app_blocking_no_apps">Brak dostępnych aplikacji</string>
+    <string name="app_blocking_invalid_time">Godziny rozpoczęcia i zakończenia muszą być różne</string>
+    <string name="app_blocking_invalid_days">Wybierz co najmniej jeden dzień</string>
+    <string name="app_blocking_alarm_warning">Dokładne alarmy są niedozwolone, więc blokowanie aplikacji może włączać się lub wyłączać z opóźnieniem i pomijać zaplanowane okna.</string>
+    <string name="app_blocking_alarm_settings">Otwórz ustawienia alarmów</string>
+    <string name="app_blocking_failures">Android nie mógł zablokować tych aplikacji: %1$s</string>
+    <string name="app_blocking_back">Wstecz</string>
+    <string name="app_blocking_overnight">Kończy się następnego dnia</string>
+
+    <!-- Shared schedule controls -->
+    <string name="schedule_start">Początek</string>
+    <string name="schedule_end">Koniec</string>
+    <string name="schedule_start_time">Godzina rozpoczęcia</string>
+    <string name="schedule_end_time">Godzina zakończenia</string>
+    <string name="schedule_days">Dni</string>
+
 </resources>
