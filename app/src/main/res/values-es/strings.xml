@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Acutis Firewall</string>
+    <string name="vpn_notification_title">Cortafuegos activo</string>
+    <string name="vpn_notification_text">Protegiendo tu dispositivo de contenido dañino</string>
+    <string name="vpn_channel_name">Estado del cortafuegos</string>
+    <string name="vpn_channel_description">Muestra cuándo está activo el cortafuegos</string>
+
+    <!-- VPN conflict -->
+    <string name="vpn_conflict_title">Hay otra VPN activa</string>
+    <string name="vpn_conflict_message">Otra aplicación de VPN está usando la conexión VPN, así que Acutis Firewall no puede filtrar. Desactiva la otra VPN y vuelve a activar Acutis Firewall.</string>
+    <string name="enable_firewall">Activar cortafuegos</string>
+    <string name="disable_firewall">Desactivar cortafuegos</string>
+    <string name="firewall_enabled">El cortafuegos está activado</string>
+    <string name="firewall_disabled">El cortafuegos está desactivado</string>
+    <string name="blocked_sites">Sitios bloqueados</string>
+    <string name="time_rules">Reglas de tiempo</string>
+    <string name="settings">Ajustes</string>
+    <string name="add_site">Añadir sitio</string>
+    <string name="remove_site">Eliminar sitio</string>
+    <string name="enter_domain">Introduce el dominio</string>
+    <string name="pin_required">PIN requerido</string>
+    <string name="enter_pin">Introduce el PIN</string>
+    <string name="set_pin">Establecer PIN</string>
+    <string name="confirm_pin">Confirmar PIN</string>
+    <string name="pin_mismatch">Los PIN no coinciden</string>
+    <string name="incorrect_pin">PIN incorrecto</string>
+    <string name="forgot_pin">¿Olvidaste el PIN?</string>
+    <string name="pin_set_success">PIN establecido correctamente</string>
+    <string name="enable_pin">Activar protección con PIN</string>
+    <string name="change_pin">Cambiar PIN</string>
+    <string name="adult_content">Contenido adulto</string>
+    <string name="malware">Malware y phishing</string>
+    <string name="gambling">Apuestas</string>
+    <string name="social_media">Redes sociales</string>
+    <string name="custom_blocklist">Lista personalizada</string>
+    <string name="default_blocklists">Listas predeterminadas</string>
+    <string name="sites_blocked_count">Sitios bloqueados: %d</string>
+    <string name="add_time_rule">Añadir regla de tiempo</string>
+    <string name="daily_limit">Límite diario</string>
+    <string name="schedule">Horario</string>
+    <string name="cancel">Cancelar</string>
+    <string name="save">Guardar</string>
+    <string name="delete">Eliminar</string>
+    <string name="home">Inicio</string>
+
+    <!-- Uninstall protection -->
+    <string name="device_admin_label">Protección contra desinstalación de Acutis Firewall</string>
+    <string name="device_admin_description">Bloquea la desinstalación de Acutis Firewall mientras está activa. Desactivarla en Ajustes genera un aviso en Acutis Firewall. Como administrador del dispositivo normal, Acutis Firewall no usa ninguna otra capacidad de administración del dispositivo. Cuando se configura como Device Owner, además pausa las aplicaciones que elijas durante las franjas de bloqueo programadas.</string>
+    <string name="uninstall_protection">Protección contra desinstalación</string>
+    <string name="uninstall_protection_summary">Bloquear la desinstalación de esta aplicación</string>
+    <string name="uninstall_protection_explanation">Acutis Firewall necesita acceso de administrador del dispositivo para que Android bloquee su desinstalación. Cuando se configura como Device Owner, además pausa las aplicaciones que elijas durante las franjas de bloqueo programadas. Para quitarla, desactívala en Acutis Firewall con tu PIN. No bloqueará la pantalla, no cambiará tu contraseña ni borrará ningún dato.</string>
+    <string name="uninstall_protection_needs_pin_title">Primero establece un PIN</string>
+    <string name="uninstall_protection_needs_pin_message">La protección contra desinstalación se desbloquea con el PIN de los padres. Establece un PIN antes de activarla.</string>
+    <string name="uninstall_protection_disable_warning">Si desactivas la protección, se podrá desinstalar Acutis Firewall y se avisará a tus padres. Para desactivarla correctamente, abre Acutis Firewall e introduce el PIN de los padres en Ajustes.</string>
+    <string name="uninstall_protection_gate_title">Pide ayuda a tus padres</string>
+    <string name="uninstall_protection_gate_message">Introduce el PIN de los padres para quitar la protección contra desinstalación.</string>
+    <string name="uninstall_protection_removed_title">Se quitó la protección contra desinstalación</string>
+    <string name="uninstall_protection_removed_message">Alguien desactivó el acceso de administrador del dispositivo para Acutis Firewall, así que la aplicación ya se puede desinstalar. Vuelve a activar la protección para impedir que se desinstale la aplicación.</string>
+    <string name="uninstall_protection_turn_back_on">Volver a activar</string>
+    <string name="uninstall_protection_unavailable">Este dispositivo no admite la protección contra desinstalación.</string>
+    <string name="uninstall_protection_disable_failed">No se pudo desactivar la protección contra desinstalación. Quítala en Ajustes &gt; Seguridad &gt; Aplicaciones de administración del dispositivo.</string>
+    <string name="incorrect_pin_attempts_left">PIN incorrecto \u2013 Intentos restantes: %1$d</string>
+    <string name="dismiss">Descartar</string>
+    <string name="pin_required_to_change">Se requiere el PIN para cambiar esto</string>
+
+    <!-- Donation -->
+    <string name="support_title">Apoya el proyecto</string>
+    <string name="support_description">Acutis Firewall es gratis, sin anuncios y sin rastreo. Si ayuda a tu familia, puedes apoyar el desarrollo con Bitcoin.</string>
+    <string name="copy_address">Copiar dirección</string>
+    <string name="address_copied">Dirección copiada al portapapeles</string>
+    <string name="open_in_wallet">Abrir monedero</string>
+    <string name="no_bitcoin_wallet">No hay ninguna aplicación de monedero de Bitcoin instalada. Se ha copiado la dirección en su lugar.</string>
+    <string name="donation_instructions">Instrucciones para donar</string>
+
+    <!-- DNS server -->
+    <string name="network">Red</string>
+    <string name="dns_server">Servidor DNS</string>
+    <string name="dns_server_automatic">Automático (predeterminado de la red)</string>
+    <string name="dns_server_dialog_title">Servidor DNS personalizado</string>
+    <string name="dns_server_hint">IPv4 o IPv6. Déjalo en blanco para usar el DNS automático.</string>
+    <string name="dns_server_invalid">Introduce una dirección IPv4 o IPv6 válida</string>
+
+    <!-- Apps kept out of the VPN -->
+    <string name="excluded_apps">Aplicaciones excluidas</string>
+    <plurals name="excluded_apps_summary">
+        <item quantity="one">%1$d aplicación omite la VPN</item>
+        <item quantity="many">Aplicaciones que omiten la VPN: %1$d</item>
+        <item quantity="other">%1$d aplicaciones omiten la VPN</item>
+    </plurals>
+    <string name="excluded_apps_warning">Las aplicaciones excluidas se conectan fuera de la VPN, así que sus consultas DNS no se filtran y las reglas de tiempo no se les aplican. Excluye solo las aplicaciones que dejan de funcionar con el cortafuegos activado, como Android Auto inalámbrico. Nunca excluyas un navegador.</string>
+    <string name="excluded_apps_always">Siempre excluidas</string>
+    <string name="excluded_apps_add">Añadir una aplicación</string>
+    <string name="excluded_apps_add_item">Añadir</string>
+    <string name="excluded_apps_remove_item">Quitar</string>
+
+    <!-- What the filter can and cannot reach -->
+    <string name="filtering_limits_title">Qué cubre el filtrado</string>
+    <string name="filtering_limits_body">Acutis filtra las consultas DNS enviadas al resolutor del teléfono y a los resolutores públicos más conocidos, y bloquea sus nombres de host de DNS cifrado. Una aplicación que usa un resolutor cifrado propio (DNS sobre HTTPS o TLS) en otra dirección, o que se conecta a una dirección IP fija, no se filtra. Desactiva la DNS privada de Android y el DNS seguro de Chrome para que los navegadores sigan cubiertos.</string>
+
+    <!-- Scheduled app blocking (Device Owner) -->
+    <string name="app_blocking">Bloqueo de aplicaciones</string>
+    <string name="app_blocking_summary">Pausar aplicaciones seleccionadas según un horario</string>
+    <string name="app_blocking_owner_required">Requiere el modo Device Owner</string>
+    <string name="app_blocking_disable_failed">No se pudo desactivar la protección contra desinstalación. Inténtalo de nuevo en Acutis Firewall.</string>
+    <string name="app_blocking_owner_info">El bloqueo de aplicaciones por horario requiere el modo Device Owner, que se configura en un dispositivo recién restablecido y sin cuentas añadidas. Hasta que Acutis Firewall sea el Device Owner, tus reglas se guardan pero no se aplican.</string>
+    <string name="app_blocking_guide">Guía de configuración del modo Device Owner</string>
+    <string name="app_blocking_pin_info">Primero establece un PIN. El PIN de los padres protege las reglas de bloqueo de aplicaciones para que no se cambien ni se eliminen, y no se pueden añadir reglas hasta que haya un PIN.</string>
+    <string name="app_blocking_empty">Aún no hay reglas de aplicaciones. Añade una regla para pausar una aplicación durante una franja programada.</string>
+    <string name="app_blocking_add">Añadir regla de aplicación</string>
+    <string name="app_blocking_edit">Editar regla de aplicación</string>
+    <string name="app_blocking_choose">Elige una aplicación</string>
+    <string name="app_blocking_no_apps">No hay aplicaciones disponibles</string>
+    <string name="app_blocking_invalid_time">Las horas de inicio y fin deben ser diferentes</string>
+    <string name="app_blocking_invalid_days">Selecciona al menos un día</string>
+    <string name="app_blocking_alarm_warning">No se permiten alarmas exactas, así que el bloqueo de aplicaciones puede empezar o terminar tarde y perderse franjas programadas.</string>
+    <string name="app_blocking_alarm_settings">Abrir ajustes de alarmas</string>
+    <string name="app_blocking_failures">Android no pudo bloquear estas aplicaciones: %1$s</string>
+    <string name="app_blocking_back">Atrás</string>
+    <string name="app_blocking_overnight">Termina al día siguiente</string>
+
+    <!-- Shared schedule controls -->
+    <string name="schedule_start">Inicio</string>
+    <string name="schedule_end">Fin</string>
+    <string name="schedule_start_time">Hora de inicio</string>
+    <string name="schedule_end_time">Hora de fin</string>
+    <string name="schedule_days">Días</string>
+
+</resources>

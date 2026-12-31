@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Acutis Firewall</string>
+    <string name="vpn_notification_title">防火墙正在运行</string>
+    <string name="vpn_notification_text">正在保护你的设备免受有害内容的侵害</string>
+    <string name="vpn_channel_name">防火墙状态</string>
+    <string name="vpn_channel_description">在防火墙运行时显示通知</string>
+
+    <!-- VPN conflict -->
+    <string name="vpn_conflict_title">另一个 VPN 正在运行</string>
+    <string name="vpn_conflict_message">其他应用正在使用 VPN 连接，Acutis Firewall 无法过滤流量。请先关闭另一个 VPN，再重新开启 Acutis Firewall。</string>
+    <string name="enable_firewall">开启防火墙</string>
+    <string name="disable_firewall">关闭防火墙</string>
+    <string name="firewall_enabled">防火墙已开启</string>
+    <string name="firewall_disabled">防火墙已关闭</string>
+    <string name="blocked_sites">已屏蔽的网站</string>
+    <string name="time_rules">时间规则</string>
+    <string name="settings">设置</string>
+    <string name="add_site">添加网站</string>
+    <string name="remove_site">移除网站</string>
+    <string name="enter_domain">输入域名</string>
+    <string name="pin_required">需要 PIN 码</string>
+    <string name="enter_pin">输入 PIN 码</string>
+    <string name="set_pin">设置 PIN 码</string>
+    <string name="confirm_pin">确认 PIN 码</string>
+    <string name="pin_mismatch">两次输入的 PIN 码不一致</string>
+    <string name="incorrect_pin">PIN 码错误</string>
+    <string name="forgot_pin">忘记了 PIN 码？</string>
+    <string name="pin_set_success">PIN 码设置成功</string>
+    <string name="enable_pin">开启 PIN 码保护</string>
+    <string name="change_pin">更改 PIN 码</string>
+    <string name="adult_content">成人内容</string>
+    <string name="malware">恶意软件和网络钓鱼</string>
+    <string name="gambling">赌博</string>
+    <string name="social_media">社交媒体</string>
+    <string name="custom_blocklist">自定义屏蔽列表</string>
+    <string name="default_blocklists">默认屏蔽列表</string>
+    <string name="sites_blocked_count">已屏蔽 %d 个网站</string>
+    <string name="add_time_rule">添加时间规则</string>
+    <string name="daily_limit">每日限额</string>
+    <string name="schedule">时间段</string>
+    <string name="cancel">取消</string>
+    <string name="save">保存</string>
+    <string name="delete">删除</string>
+    <string name="home">首页</string>
+
+    <!-- Uninstall protection -->
+    <string name="device_admin_label">Acutis Firewall 卸载保护</string>
+    <string name="device_admin_description">开启后，此功能会阻止卸载 Acutis Firewall。在系统设置中停用此功能会触发 Acutis Firewall 内的警报。作为普通设备管理应用，Acutis Firewall 不使用其他设备管理功能。设为设备所有者（Device Owner）后，它还会在指定的时段内暂停你选择的应用。</string>
+    <string name="uninstall_protection">卸载保护</string>
+    <string name="uninstall_protection_summary">阻止卸载此应用</string>
+    <string name="uninstall_protection_explanation">Acutis Firewall 需要设备管理员权限，才能让 Android 阻止卸载此应用。设为设备所有者（Device Owner）后，它还会在指定的时段内暂停你选择的应用。如需解除保护，请在 Acutis Firewall 中输入 PIN 码并关闭此功能。本应用不会锁定屏幕、更改密码或清除任何数据。</string>
+    <string name="uninstall_protection_needs_pin_title">请先设置 PIN 码</string>
+    <string name="uninstall_protection_needs_pin_message">解除卸载保护需要家长 PIN 码。请先设置 PIN 码，再开启此功能。</string>
+    <string name="uninstall_protection_disable_warning">解除保护后，Acutis Firewall 将可以被卸载，家长也会收到通知。如需按正常步骤解除保护，请打开 Acutis Firewall，在设置中输入家长 PIN 码。</string>
+    <string name="uninstall_protection_gate_title">请家长协助</string>
+    <string name="uninstall_protection_gate_message">请输入家长 PIN 码以解除卸载保护。</string>
+    <string name="uninstall_protection_removed_title">卸载保护已解除</string>
+    <string name="uninstall_protection_removed_message">有人停用了 Acutis Firewall 的设备管理员权限，现在可以卸载此应用了。如需防止卸载，请重新开启保护。</string>
+    <string name="uninstall_protection_turn_back_on">重新开启</string>
+    <string name="uninstall_protection_unavailable">此设备不支持卸载保护。</string>
+    <string name="uninstall_protection_disable_failed">无法关闭卸载保护。请前往设置 &gt; 安全 &gt; 设备管理应用，停用此权限。</string>
+    <string name="incorrect_pin_attempts_left">PIN 码错误，还可尝试 %1$d 次</string>
+    <string name="dismiss">关闭</string>
+    <string name="pin_required_to_change">更改此设置需要 PIN 码</string>
+
+    <!-- Donation -->
+    <string name="support_title">支持本项目</string>
+    <string name="support_description">Acutis Firewall 免费、无广告，也不会跟踪你。如果这款应用对你的家庭有所帮助，欢迎通过比特币支持开发工作。</string>
+    <string name="copy_address">复制地址</string>
+    <string name="address_copied">地址已复制到剪贴板</string>
+    <string name="open_in_wallet">打开钱包</string>
+    <string name="no_bitcoin_wallet">未安装比特币钱包，已改为复制地址。</string>
+    <string name="donation_instructions">捐赠说明</string>
+
+    <!-- DNS server -->
+    <string name="network">网络</string>
+    <string name="dns_server">DNS 服务器</string>
+    <string name="dns_server_automatic">自动（网络默认设置）</string>
+    <string name="dns_server_dialog_title">自定义 DNS 服务器</string>
+    <string name="dns_server_hint">请输入 IPv4 或 IPv6 地址。留空则自动获取 DNS 服务器地址。</string>
+    <string name="dns_server_invalid">请输入有效的 IPv4 或 IPv6 地址</string>
+
+    <!-- Apps kept out of the VPN -->
+    <string name="excluded_apps">已排除的应用</string>
+    <plurals name="excluded_apps_summary">
+        <item quantity="other">%1$d 个应用不通过 VPN 连接</item>
+    </plurals>
+    <string name="excluded_apps_warning">已排除的应用不通过 VPN 连接，因此它们的 DNS 查询不会被过滤，时间规则也对它们无效。请仅排除开启防火墙后无法正常运行的应用，例如无线连接的 Android Auto。切勿排除浏览器。</string>
+    <string name="excluded_apps_always">始终排除</string>
+    <string name="excluded_apps_add">添加应用</string>
+    <string name="excluded_apps_add_item">添加</string>
+    <string name="excluded_apps_remove_item">移除</string>
+
+    <!-- What the filter can and cannot reach -->
+    <string name="filtering_limits_title">过滤范围</string>
+    <string name="filtering_limits_body">Acutis 会过滤发往手机 DNS 解析器和常用公共 DNS 解析器的查询，并屏蔽这些解析器用于加密 DNS 的主机名。如果应用使用其他地址的自定义加密解析器（通过 HTTPS 或 TLS 进行 DNS 查询），或直接连接到写入应用代码的 IP 地址，则不会受到过滤。请关闭 Android 的私人 DNS 和 Chrome 的安全 DNS，以便继续过滤浏览器的 DNS 查询。</string>
+
+    <!-- Scheduled app blocking (Device Owner) -->
+    <string name="app_blocking">应用限制</string>
+    <string name="app_blocking_summary">按计划暂停所选应用</string>
+    <string name="app_blocking_owner_required">需要设备所有者模式</string>
+    <string name="app_blocking_disable_failed">无法关闭卸载保护。请在 Acutis Firewall 中重试。</string>
+    <string name="app_blocking_owner_info">定时限制应用需要设备所有者（Device Owner）模式。请在设备刚恢复出厂设置、尚未添加任何账号时配置此模式。在将 Acutis Firewall 设为设备所有者之前，系统会保存规则，但不会执行。</string>
+    <string name="app_blocking_guide">设备所有者模式设置指南</string>
+    <string name="app_blocking_pin_info">请先设置 PIN 码。修改或删除应用限制规则需要家长 PIN 码。设置 PIN 码后才能添加规则。</string>
+    <string name="app_blocking_empty">还没有应用限制规则。添加规则即可在指定时段内暂停应用。</string>
+    <string name="app_blocking_add">添加应用限制规则</string>
+    <string name="app_blocking_edit">编辑应用限制规则</string>
+    <string name="app_blocking_choose">选择应用</string>
+    <string name="app_blocking_no_apps">没有可用的应用</string>
+    <string name="app_blocking_invalid_time">开始时间和结束时间不能相同</string>
+    <string name="app_blocking_invalid_days">请至少选择一天</string>
+    <string name="app_blocking_alarm_warning">未获准使用精确闹钟，应用限制可能会延迟开始或结束，也可能错过预定时段。</string>
+    <string name="app_blocking_alarm_settings">打开闹钟设置</string>
+    <string name="app_blocking_failures">Android 无法限制以下应用：%1$s</string>
+    <string name="app_blocking_back">返回</string>
+    <string name="app_blocking_overnight">次日结束</string>
+
+    <!-- Shared schedule controls -->
+    <string name="schedule_start">开始</string>
+    <string name="schedule_end">结束</string>
+    <string name="schedule_start_time">开始时间</string>
+    <string name="schedule_end_time">结束时间</string>
+    <string name="schedule_days">星期</string>
+
+</resources>
