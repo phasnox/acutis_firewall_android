@@ -10,22 +10,23 @@ credentials are provided.
 | Item | Value |
 |------|-------|
 | Package | `com.acutis.firewall` |
-| Version name | `1.0.13` |
-| Version code | `10013` |
+| Version name | `1.0.18` |
+| Version code | `10018` |
 | Min SDK | 29 (Android 10) |
 | Target SDK | 36 (Android 16) — required for new apps since 31 Aug 2026 |
-| Artifact | `app/build/outputs/bundle/release/app-release.aab`; CI publishes the signed `v1.0.14` assets on the GitHub release and uploads the AAB to the internal testing track. Copy the AAB to `play-store/acutis-firewall-1.0.14-signed.aab` if keeping a local copy. |
+| Artifact | `app/build/outputs/bundle/release/app-release.aab`; CI publishes the signed `v1.0.18` assets on the GitHub release and uploads the AAB to the internal testing track. Copy the AAB to `play-store/acutis-firewall-1.0.18-signed.aab` if keeping a local copy. |
 
-Play accepts only the AAB, never an APK. Never reuse a version code: build `10015`
+Play accepts only the AAB, never an APK. Never reuse a version code: build `10019`
 for the next upload even if only the listing text changes.
 
-Live tracks (8 Dec 2026): production had been serving `10009 (1.0.9)`.
-`10011 (1.0.11)` went to internal testing and was superseded by `10012`, which fixes
-two defects found on a clean install (section 7). `10013` fixes the two production
-crash clusters Android vitals reported on `10009` plus the boot-restore state bugs
-(section 8); CI published it and production served `10013 (1.0.13)` at 100%,
-replacing the 20% `10012` rollout. `10014 (1.0.14)` went to internal testing on
-7 Dec 2026 and was promoted to production at 100% on 8 Dec 2026.
+Live tracks: `10014 (1.0.14)` went to internal testing on 7 Dec 2026 and was
+promoted to production at 100% on 8 Dec 2026 — the last recorded production
+promotion, and the only run of the **Promote to Production** workflow so far.
+`10015 (1.0.15)`, `10016 (1.0.16)`, `10017 (1.0.17)` and `10018 (1.0.18)` were each
+published by the tag push to the **internal testing** track only, so production is
+still serving `10014` unless a later promotion was done by hand in the Console.
+Check the Console before assuming either way: this file records what CI did, not what
+the Console currently shows.
 
 ## 2. Release automation
 
